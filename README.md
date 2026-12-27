@@ -159,21 +159,21 @@
       <div align="left">
         <h3>Contact Mail</h3>
         <ul>
-          <li>Kirim pesan langsung ke developer MLFinder</li>
-          <li>Wajib login Google dulu sebelum mengirim</li>
+          <li>Kirim pesan langsung ke developer via aplikasi email favoritmu</li>
+          <li>Tanpa login &mdash; langsung compose ke <code>support@kyuurzy.com</code></li>
           <li>Subjek + isi pesan, kategori tersusun rapi</li>
-          <li>Riwayat pesan terkirim tersimpan dan bisa dibuka ulang</li>
+          <li>Salin alamat email tujuan dengan sekali tap</li>
         </ul>
       </div>
     </td>
     <td width="50%" valign="top">
       <div align="left">
-        <h3>Firebase &amp; Backend</h3>
+        <h3>Tampilan Sesuai Selera</h3>
         <ul>
-          <li>Google Sign-In via Credential Manager</li>
-          <li>Cloud Firestore untuk riwayat Contact Mail</li>
-          <li>Aturan keamanan di <code>firestore.rules</code> + uji <code>firestore.test.js</code></li>
-          <li>Config Firebase diinjeksi saat build via <code>google-services.json</code></li>
+          <li>Toggle tampilkan/sembunyikan tanggal dibuat &amp; umur akun</li>
+          <li>Toggle tampilkan/sembunyikan section Afinitas</li>
+          <li>Pengaturan tersimpan permanen di perangkat</li>
+          <li>Default keduanya aktif</li>
         </ul>
       </div>
     </td>
