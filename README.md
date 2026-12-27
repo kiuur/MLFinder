@@ -88,7 +88,7 @@
           <li>Gelar, squad, lane favorit, dan gender</li>
           <li>Level serta poin koleksi</li>
           <li>Tanggal dibuat akun dan umur akun</li>
-          <li>Afinitas: daftar partner, status, skor intimasi, dan showcase</li>
+          <li>Afinitas: partner dikelompokkan per kategori (Pasangan, Saudara, Sahabat, Orang Kepercayaan) plus status, skor intimasi, dan showcase</li>
         </ul>
       </div>
     </td>
