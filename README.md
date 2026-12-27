@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="https://raw.githubusercontent.com/kiuur/MLSkin/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="160" height="160" alt="MLFinder Logo" style="border-radius: 22%">
+  <img src="https://raw.githubusercontent.com/kiuur/MLFinder/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="160" height="160" alt="MLFinder Logo" style="border-radius: 22%">
 
   <h1>MLFinder</h1>
 
@@ -15,16 +15,16 @@
     <a href="#screenshots"><b>Screenshots</b></a> •
     <a href="#download-now"><b>Download</b></a> •
     <a href="#build"><b>Build</b></a> •
-    <a href="https://github.com/kiuur/MLSkin/issues/new"><b>Support</b></a>
+    <a href="https://github.com/kiuur/MLFinder/issues/new"><b>Support</b></a>
   </p>
 
   <div align="center">
     <img src="https://img.shields.io/badge/Android-24%2B-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Android" />
     <img src="https://img.shields.io/badge/Kotlin-Compose-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=kotlin&logoColor=white" alt="Kotlin" />
     <img src="https://img.shields.io/badge/Material%203-Expressive-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=materialdesign&logoColor=white" alt="Material 3" />
-    <img src="https://img.shields.io/github/stars/kiuur/MLSkin?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Stars" />
-    <img src="https://img.shields.io/github/last-commit/kiuur/MLSkin?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Last commit" />
-    <a href="https://github.com/kiuur/MLSkin/actions/workflows/build-apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/kiuur/MLSkin/build-apk.yml?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=githubactions&logoColor=white" alt="Build" /></a>
+    <img src="https://img.shields.io/github/stars/kiuur/MLFinder?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Stars" />
+    <img src="https://img.shields.io/github/last-commit/kiuur/MLFinder?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Last commit" />
+    <a href="https://github.com/kiuur/MLFinder/actions/workflows/build-apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/kiuur/MLFinder/build-apk.yml?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=githubactions&logoColor=white" alt="Build" /></a>
   </div>
 
 <br />
@@ -87,6 +87,8 @@
           <li>Battle likes dan likes profil</li>
           <li>Gelar, squad, lane favorit, dan gender</li>
           <li>Level serta poin koleksi</li>
+          <li>Tanggal dibuat akun dan umur akun</li>
+          <li>Afinitas: daftar partner, status, skor intimasi, dan showcase</li>
         </ul>
       </div>
     </td>
@@ -152,6 +154,30 @@
       </div>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <div align="left">
+        <h3>Contact Mail</h3>
+        <ul>
+          <li>Kirim pesan langsung ke developer MLFinder</li>
+          <li>Wajib login Google dulu sebelum mengirim</li>
+          <li>Subjek + isi pesan, kategori tersusun rapi</li>
+          <li>Riwayat pesan terkirim tersimpan dan bisa dibuka ulang</li>
+        </ul>
+      </div>
+    </td>
+    <td width="50%" valign="top">
+      <div align="left">
+        <h3>Firebase &amp; Backend</h3>
+        <ul>
+          <li>Google Sign-In via Credential Manager</li>
+          <li>Cloud Firestore untuk riwayat Contact Mail</li>
+          <li>Aturan keamanan di <code>firestore.rules</code> + uji <code>firestore.test.js</code></li>
+          <li>Config Firebase diinjeksi saat build via <code>google-services.json</code></li>
+        </ul>
+      </div>
+    </td>
+  </tr>
 </table>
 
 </div>
@@ -174,12 +200,12 @@
   <tbody>
     <tr>
       <td align="center">
-        <a href="https://github.com/kiuur/MLSkin/actions/workflows/build-apk.yml">
+        <a href="https://github.com/kiuur/MLFinder/actions/workflows/build-apk.yml">
           <img src="https://img.shields.io/badge/Build%20APK-GitHub%20Actions-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=githubactions&logoColor=white" height="45" alt="Build APK">
         </a>
       </td>
       <td align="center">
-        <a href="https://github.com/kiuur/MLSkin/releases/latest">
+        <a href="https://github.com/kiuur/MLFinder/releases/latest">
           <img src="https://img.shields.io/badge/Download-Latest%20Release-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=github&logoColor=white" height="45" alt="Download">
         </a>
       </td>
@@ -196,7 +222,7 @@
 
 Ada bug, crash, atau permintaan fitur? Buka issue di repo ini.
 
-[![Issues](https://img.shields.io/badge/GitHub-Issues-6366f1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/kiuur/MLSkin/issues/new)
+[![Issues](https://img.shields.io/badge/GitHub-Issues-6366f1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/kiuur/MLFinder/issues/new)
 
 ---
 
@@ -205,8 +231,8 @@ Ada bug, crash, atau permintaan fitur? Buka issue di repo ini.
 Butuh **JDK 21** dan **Android SDK 37** (platform + build-tools).
 
 ```bash
-git clone https://github.com/kiuur/MLSkin.git
-cd MLSkin
+git clone https://github.com/kiuur/MLFinder.git
+cd MLFinder
 
 # debug
 ./gradlew :app:assembleDebug
@@ -217,8 +243,8 @@ APK debug ada di `app/build/outputs/apk/debug/`.
 Workflow [`build-apk.yml`](.github/workflows/build-apk.yml) otomatis jalan tiap push ke `main`: generate debug keystore, build `assembleDebug`, lalu upload artifact `MLFinder-debug-apk`.
 
 ### ✨ Project Contributors
-<a href="https://github.com/kiuur/MLSkin/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=kiuur/MLSkin&columns=6" />
+<a href="https://github.com/kiuur/MLFinder/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=kiuur/MLFinder&columns=6" />
 </a>
 
 ### 🧑‍💻 Credits

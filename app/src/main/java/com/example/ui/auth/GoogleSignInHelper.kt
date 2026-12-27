@@ -60,11 +60,19 @@ tailrec fun Context?.findActivity(): ComponentActivity? = when (this) {
     else -> null
 }
 
+// default_web_client_id hanya ada kalau google-services.json dipasang saat build.
+// Resolve dinamis supaya build CI tanpa file itu tetap bisa dikompilasi.
+internal fun Context.webClientIdOrNull(): String? {
+    val id = resources.getIdentifier("default_web_client_id", "string", packageName)
+    return if (id != 0) getString(id) else null
+}
+
 suspend fun attemptAutoSignIn(context: Context): AuthSignInResult {
     val activity = context.findActivity()
         ?: return AuthSignInResult.NoCredential
     return try {
-        val webClientId = context.getString(R.string.default_web_client_id)
+        val webClientId = context.webClientIdOrNull()
+            ?: return AuthSignInResult.Error("Build ini tidak menyertakan konfigurasi Google Sign-In.")
         val credentialManager = CredentialManager.create(context)
         val googleIdOption = GetGoogleIdOption.Builder()
             .setServerClientId(webClientId)
@@ -103,7 +111,8 @@ suspend fun signInWithGoogle(context: Context): AuthSignInResult {
     val activity = context.findActivity()
         ?: return AuthSignInResult.Error("Aktivitas tidak tersedia untuk membuka login Google.")
     return try {
-        val webClientId = context.getString(R.string.default_web_client_id)
+        val webClientId = context.webClientIdOrNull()
+            ?: return AuthSignInResult.Error("Build ini tidak menyertakan konfigurasi Google Sign-In.")
         val credentialManager = CredentialManager.create(context)
         val signInOption = GetSignInWithGoogleOption.Builder(webClientId).build()
         val request = GetCredentialRequest.Builder()
