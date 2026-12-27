@@ -137,10 +137,7 @@ fun SkinListCategorySection(
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 skins.forEachIndexed { index, skin ->
-                    SkinListItemRow(
-                        skin = skin,
-                        onClick = { onSkinClick(skin) },
-                    )
+                    SkinListItemRow(skin = skin)
                     if (index < skins.lastIndex) {
                         QsSegmentGap()
                     }
@@ -153,13 +150,11 @@ fun SkinListCategorySection(
 @Composable
 private fun SkinListItemRow(
     skin: SkinItem,
-    onClick: () -> Unit,
 ) {
     val seriesLabel = skin.series.trim().takeIf { it.isNotEmpty() }
 
     ListItem(
         modifier = Modifier
-            .clickable(onClick = onClick)
             .testTag("list_skin_${skin.hero}_${skin.name}".lowercase().replace(' ', '_')),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = {
@@ -203,27 +198,19 @@ private fun SkinListItemRow(
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        trailingContent = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                if (skin.painted) {
-                    PixelIconBadge(
-                        icon = Icons.Rounded.Palette,
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                        size = 28.dp,
-                        iconSize = 14.dp,
-                        contentDescription = "Painted",
-                    )
-                }
-                Icon(
-                    imageVector = Icons.Rounded.ChevronRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        trailingContent = if (skin.painted) {
+            {
+                PixelIconBadge(
+                    icon = Icons.Rounded.Palette,
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    size = 28.dp,
+                    iconSize = 14.dp,
+                    contentDescription = "Painted",
                 )
             }
+        } else {
+            null
         },
     )
 }

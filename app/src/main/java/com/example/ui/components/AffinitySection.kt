@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,8 +51,48 @@ import com.example.data.remote.AffinityInfo
 import com.example.data.remote.AffinityPartner
 import com.example.data.remote.AffinityShowcase
 
-private const val DEFAULT_VISIBLE_PARTNERS = 5
+private const val DEFAULT_VISIBLE_PARTNERS = 6
 
+private data class AffinityCategoryMeta(
+    val key: String,
+    val label: String,
+    val order: Int,
+)
+
+private data class AffinityGroup(
+    val meta: AffinityCategoryMeta,
+    val partners: List<AffinityPartner>,
+)
+
+private fun classifyAffinityCategory(raw: String?): AffinityCategoryMeta {
+    val lower = raw?.trim()?.lowercase().orEmpty()
+    return when {
+        lower.contains("pasangan") || lower.contains("partner") || lower.contains("lover") ->
+            AffinityCategoryMeta(key = "pasangan", label = "Pasangan", order = 0)
+        lower.contains("saudara") || lower.contains("bro") ->
+            AffinityCategoryMeta(key = "saudara", label = "Saudara", order = 1)
+        lower.contains("sahabat") || lower.contains("bestie") || lower.contains("friend") ->
+            AffinityCategoryMeta(key = "sahabat", label = "Sahabat", order = 2)
+        lower.contains("kepercayaan") || lower.contains("confidant") ->
+            AffinityCategoryMeta(key = "kepercayaan", label = "Orang Kepercayaan", order = 3)
+        else ->
+            AffinityCategoryMeta(
+                key = "lainnya",
+                label = "Lainnya",
+                order = 4,
+            )
+    }
+}
+
+private fun partnerDisplayName(partner: AffinityPartner): String =
+    partner.nickname?.takeIf { it.isNotBlank() }
+        ?: partner.display
+            ?.replace(Regex("\\s*\\(\\d+\\)\\s*$"), "")
+            ?.trim()
+            ?.takeIf { it.isNotBlank() && !it.matches(Regex("^\\d+$")) }
+        ?: "Tanpa Nama"
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AffinitySection(
     affinity: AffinityInfo,
@@ -63,9 +105,33 @@ fun AffinitySection(
         !it.relationship.isNullOrBlank() || !it.level.isNullOrBlank()
     }
     var expanded by remember(affinity.partners) { mutableStateOf(false) }
-    val hasMore = affinity.partners.size > DEFAULT_VISIBLE_PARTNERS
-    val visiblePartners = remember(affinity.partners, expanded) {
-        if (expanded || !hasMore) affinity.partners else affinity.partners.take(DEFAULT_VISIBLE_PARTNERS)
+
+    // Sort partners by canonical category order then intimacy descending so they are never mixed randomly
+    val sortedPartners = remember(affinity.partners) {
+        affinity.partners.sortedWith(
+            compareBy<AffinityPartner> { classifyAffinityCategory(it.relationship).order }
+                .thenByDescending { it.intimacyScore }
+                .thenBy { partnerDisplayName(it).lowercase() },
+        )
+    }
+
+    val hasMore = sortedPartners.size > DEFAULT_VISIBLE_PARTNERS
+    val visiblePartners = remember(sortedPartners, expanded) {
+        if (expanded || !hasMore) sortedPartners else sortedPartners.take(DEFAULT_VISIBLE_PARTNERS)
+    }
+
+    val groupedPartners = remember(visiblePartners) {
+        visiblePartners
+            .groupBy { classifyAffinityCategory(it.relationship) }
+            .entries
+            .sortedBy { it.key.order }
+            .map { (meta, list) -> AffinityGroup(meta = meta, partners = list) }
+    }
+
+    val totalPerCategory = remember(sortedPartners) {
+        sortedPartners
+            .groupingBy { classifyAffinityCategory(it.relationship).key }
+            .eachCount()
     }
 
     Column(
@@ -73,7 +139,7 @@ fun AffinitySection(
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .testTag("profile_affinity_section"),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Section Header with status & count pills
         Row(
@@ -147,14 +213,114 @@ fun AffinitySection(
             AffinityShowcaseCard(showcase = showcase)
         }
 
-        // Partners Connected List (no avatar_url / images)
-        if (visiblePartners.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                visiblePartners.forEachIndexed { index, partner ->
-                    AffinityPartnerRow(
-                        partner = partner,
-                        shape = pixelGroupItemShape(index, visiblePartners.size),
-                    )
+        // Grouped & Sorted Partners List (read-only, no avatar_url / images, no partner IDs)
+        if (groupedPartners.isNotEmpty()) {
+            // Compact category summary pills when there are multiple relationship groups
+            if (groupedPartners.size > 1 || totalPerCategory.size > 1) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    totalPerCategory.entries
+                        .sortedBy { entry ->
+                            when (entry.key) {
+                                "pasangan" -> 0
+                                "saudara" -> 1
+                                "sahabat" -> 2
+                                "kepercayaan" -> 3
+                                else -> 4
+                            }
+                        }
+                        .take(4)
+                        .forEach { (key, count) ->
+                            val label = when (key) {
+                                "pasangan" -> "Pasangan"
+                                "saudara" -> "Saudara"
+                                "sahabat" -> "Sahabat"
+                                "kepercayaan" -> "Kepercayaan"
+                                else -> "Lainnya"
+                            }
+                            val visual = relationshipVisual(label)
+                            Surface(
+                                shape = CircleShape,
+                                color = visual.containerColor.copy(alpha = 0.7f),
+                            ) {
+                                Text(
+                                    text = "$label $count",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = visual.contentColor,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                groupedPartners.forEach { group ->
+                    val visual = relationshipVisual(group.meta.label)
+                    val fullCategoryCount = totalPerCategory[group.meta.key] ?: group.partners.size
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // Clean category sub-header
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                        .background(visual.containerColor),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = visual.icon,
+                                        contentDescription = null,
+                                        tint = visual.contentColor,
+                                        modifier = Modifier.size(13.dp),
+                                    )
+                                }
+                                Text(
+                                    text = group.meta.label,
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                )
+                            }
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            ) {
+                                Text(
+                                    text = "$fullCategoryCount",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+
+                        // Grouped partner rows
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            group.partners.forEachIndexed { index, partner ->
+                                AffinityPartnerRow(
+                                    partner = partner,
+                                    shape = pixelGroupItemShape(index, group.partners.size),
+                                    visual = visual,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         } else if (showcase == null) {
@@ -189,7 +355,7 @@ fun AffinitySection(
         }
 
         if (hasMore) {
-            val remaining = affinity.partners.size - DEFAULT_VISIBLE_PARTNERS
+            val remaining = sortedPartners.size - DEFAULT_VISIBLE_PARTNERS
             FilledTonalButton(
                 onClick = { expanded = !expanded },
                 shape = CircleShape,
@@ -223,7 +389,7 @@ private fun AffinityShowcaseCard(showcase: AffinityShowcase) {
     val relation = showcase.relationship?.takeIf { it.isNotBlank() } ?: "Afinitas"
     val visual = relationshipVisual(relation)
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         modifier = Modifier
             .fillMaxWidth()
@@ -281,15 +447,10 @@ private fun AffinityShowcaseCard(showcase: AffinityShowcase) {
 private fun AffinityPartnerRow(
     partner: AffinityPartner,
     shape: Shape,
+    visual: RelationshipVisual,
 ) {
     val relation = partner.relationship?.takeIf { it.isNotBlank() } ?: "Partner"
-    val visual = relationshipVisual(relation)
-    val displayName = partner.nickname?.takeIf { it.isNotBlank() }
-        ?: partner.display
-            ?.replace(Regex("\\s*\\(\\d+\\)\\s*$"), "")
-            ?.trim()
-            ?.takeIf { it.isNotBlank() && !it.matches(Regex("^\\d+$")) }
-        ?: "Tanpa Nama"
+    val displayName = partnerDisplayName(partner)
 
     Surface(
         shape = shape,
@@ -299,7 +460,7 @@ private fun AffinityPartnerRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 13.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -307,12 +468,12 @@ private fun AffinityPartnerRow(
                 icon = visual.icon,
                 containerColor = visual.containerColor,
                 contentColor = visual.contentColor,
-                size = 42.dp,
-                iconSize = 20.dp,
+                size = 38.dp,
+                iconSize = 18.dp,
             )
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = displayName,
@@ -321,20 +482,13 @@ private fun AffinityPartnerRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(visual.containerColor.copy(alpha = 0.72f))
-                        .padding(horizontal = 8.dp, vertical = 2.dp),
-                ) {
-                    Text(
-                        text = relation,
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = visual.contentColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                Text(
+                    text = relation,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             if (partner.intimacyScore > 0) {
                 Surface(
@@ -342,7 +496,7 @@ private fun AffinityPartnerRow(
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
@@ -375,7 +529,7 @@ private data class RelationshipVisual(
 private fun relationshipVisual(relationship: String): RelationshipVisual {
     val lower = relationship.lowercase()
     return when {
-        lower.contains("pasangan") || lower.contains("partner") -> RelationshipVisual(
+        lower.contains("pasangan") || lower.contains("partner") || lower.contains("lover") -> RelationshipVisual(
             icon = Icons.Rounded.Favorite,
             containerColor = MaterialTheme.colorScheme.errorContainer,
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -385,7 +539,7 @@ private fun relationshipVisual(relationship: String): RelationshipVisual {
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         )
-        lower.contains("sahabat") || lower.contains("bestie") -> RelationshipVisual(
+        lower.contains("sahabat") || lower.contains("bestie") || lower.contains("friend") -> RelationshipVisual(
             icon = Icons.Rounded.Group,
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,

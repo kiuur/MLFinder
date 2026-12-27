@@ -1,20 +1,19 @@
 package com.example.ui.components
 
 import android.content.Intent
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,7 +26,11 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -38,14 +41,12 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -57,10 +58,9 @@ import com.example.data.remote.PlayerProfile
 import com.example.data.remote.StalkResponse
 
 /**
- * Clean Material 3 Expressive player identity card with subtle faded texture
- * that adapts seamlessly across light/dark modes and all app color palettes.
+ * Clean, dignified Material 3 Expressive player identity card with layered tonal depth,
+ * crisp avatar framing, balanced metric tiles, and accessible 48dp controls.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlayerIdentityHeroCard(
     response: StalkResponse,
@@ -74,7 +74,7 @@ fun PlayerIdentityHeroCard(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val colorScheme = MaterialTheme.colorScheme
+    val cs = MaterialTheme.colorScheme
     val cardShape = RoundedCornerShape(28.dp)
     val flag = regionFlagEmoji(profile.regionCode)
     val seasonText = profile.seasonRanked?.takeIf { it.isNotBlank() }
@@ -83,234 +83,251 @@ fun PlayerIdentityHeroCard(
 
     Surface(
         shape = cardShape,
-        color = colorScheme.surfaceContainerHigh,
+        color = cs.surfaceContainerHigh,
         tonalElevation = 2.dp,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .border(
                 width = 1.dp,
-                color = colorScheme.outlineVariant.copy(alpha = 0.45f),
+                color = cs.outlineVariant.copy(alpha = 0.45f),
                 shape = cardShape,
             )
             .testTag("player_identity_card"),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            // Very subtle decorative texture kept quiet so text stays crystal clear
-            Image(
-                painter = painterResource(id = R.drawable.img_player_card_bg),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .matchParentSize()
-                    .alpha(0.06f),
-            )
-
-            // Soft theme-matched tonal gradient wash for calm visual depth
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                colorScheme.primaryContainer.copy(alpha = 0.36f),
-                                colorScheme.surfaceContainerHigh.copy(alpha = 0.90f),
-                                colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
-                            ),
+            // Subtle geometric ambient glow derived strictly from active M3 palette
+            Canvas(modifier = Modifier.matchParentSize()) {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            cs.primaryContainer.copy(alpha = 0.34f),
+                            cs.surfaceContainerHigh,
+                            cs.surfaceContainerLow,
                         ),
                     ),
-            )
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            cs.primary.copy(alpha = 0.14f),
+                            cs.primary.copy(alpha = 0.0f),
+                        ),
+                        center = Offset(size.width * 0.92f, size.height * 0.08f),
+                        radius = size.width * 0.62f,
+                    ),
+                    center = Offset(size.width * 0.92f, size.height * 0.08f),
+                    radius = size.width * 0.62f,
+                )
+            }
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(18.dp),
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                // Top Status Row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                // Status & Season Top Bar
+                if (profile.live || showLatencyBadge || seasonText != null) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f, fill = false),
                     ) {
-                        if (profile.live) {
-                            Surface(
-                                shape = CircleShape,
-                                color = colorScheme.primary,
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f, fill = false),
+                        ) {
+                            if (profile.live) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = cs.primary,
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(6.dp)
-                                            .clip(CircleShape)
-                                            .background(colorScheme.onPrimary),
-                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(6.dp)
+                                                .clip(CircleShape)
+                                                .background(cs.onPrimary),
+                                        )
+                                        Text(
+                                            text = "LIVE",
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                letterSpacing = 0.5.sp,
+                                            ),
+                                            color = cs.onPrimary,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            }
+                            if (showLatencyBadge) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = cs.surfaceContainerHighest.copy(alpha = 0.9f),
+                                ) {
                                     Text(
-                                        text = "LIVE",
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontWeight = FontWeight.Bold,
-                                            letterSpacing = 0.5.sp,
-                                        ),
-                                        color = colorScheme.onPrimary,
+                                        text = when {
+                                            fromLocalCache -> "Snapshot"
+                                            response.cached -> "Cached • ${formatDurationMs(response.ms)}"
+                                            else -> formatDurationMs(response.ms)
+                                        },
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                        color = cs.onSurfaceVariant,
                                         maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                     )
                                 }
                             }
                         }
 
-                        if (showLatencyBadge) {
+                        if (seasonText != null) {
                             Surface(
                                 shape = CircleShape,
-                                color = colorScheme.surfaceContainerHighest,
+                                color = cs.secondaryContainer,
                             ) {
                                 Text(
-                                    text = when {
-                                        fromLocalCache -> "SNAPSHOT"
-                                        response.cached -> "Cached • ${formatDurationMs(response.ms)}"
-                                        else -> formatDurationMs(response.ms)
-                                    },
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = FontWeight.SemiBold,
-                                    ),
-                                    color = colorScheme.onSurfaceVariant,
+                                    text = seasonText,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = cs.onSecondaryContainer,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 )
                             }
                         }
                     }
-
-                    if (seasonText != null) {
-                        Surface(
-                            shape = CircleShape,
-                            color = colorScheme.secondaryContainer,
-                        ) {
-                            Text(
-                                text = seasonText,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                                color = colorScheme.onSecondaryContainer,
-                                maxLines = 1,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            )
-                        }
-                    }
                 }
 
-                // Avatar + Player Identity Row
+                // Main Player Identity Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(76.dp)
-                            .clip(RoundedCornerShape(22.dp))
-                            .border(
-                                width = 2.dp,
-                                color = colorScheme.primary.copy(alpha = 0.35f),
-                                shape = RoundedCornerShape(22.dp),
+                    Box(modifier = Modifier.size(80.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .size(80.dp)
+                                .clip(RoundedCornerShape(24.dp))
+                                .border(
+                                    width = 2.dp,
+                                    color = cs.primary.copy(alpha = 0.4f),
+                                    shape = RoundedCornerShape(24.dp),
+                                )
+                                .padding(3.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            PlayerAvatar(
+                                url = profile.avatar,
+                                contentDescription = stringResource(R.string.cd_avatar),
+                                modifier = Modifier.size(74.dp),
+                                cornerRadiusDp = 20,
                             )
-                            .padding(3.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        PlayerAvatar(
-                            url = profile.avatar,
-                            contentDescription = stringResource(R.string.cd_avatar),
-                            modifier = Modifier.size(70.dp),
-                            cornerRadiusDp = 18,
-                        )
+                        }
+                        if (profile.verified) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .offset(x = 2.dp, y = 2.dp)
+                                    .size(24.dp)
+                                    .clip(CircleShape)
+                                    .background(cs.surfaceContainerHigh)
+                                    .padding(2.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Verified,
+                                    contentDescription = "Terverifikasi",
+                                    tint = cs.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
                     }
 
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
+                        Text(
+                            text = profile.nickname,
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = (-0.4).sp,
+                            ),
+                            color = cs.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+
+                        // Clean single-line metadata summary
+                        val metaLine = buildString {
+                            append("Lv. ${profile.level}")
+                            profile.region?.takeIf { it.isNotBlank() }?.let { region ->
+                                append("  •  ")
+                                if (flag.isNotBlank()) append("$flag ")
+                                append(region)
+                            }
+                        }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Text(
-                                text = profile.nickname,
-                                style = MaterialTheme.typography.headlineSmall.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                    letterSpacing = (-0.4).sp,
-                                ),
-                                color = colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                            if (profile.verified) {
+                            if (profile.region.isNullOrBlank()) {
+                                Text(
+                                    text = metaLine,
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                    color = cs.onSurfaceVariant,
+                                    maxLines = 1,
+                                )
+                            } else {
+                                if (flag.isBlank()) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Public,
+                                        contentDescription = null,
+                                        tint = cs.onSurfaceVariant,
+                                        modifier = Modifier.size(13.dp),
+                                    )
+                                }
+                                Text(
+                                    text = metaLine,
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                    color = cs.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+
+                        profile.squad?.takeIf { it.isNotBlank() }?.let { squad ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Verified,
-                                    contentDescription = "Terverifikasi",
-                                    tint = colorScheme.primary,
-                                    modifier = Modifier.size(20.dp),
+                                    imageVector = Icons.Rounded.Groups,
+                                    contentDescription = null,
+                                    tint = cs.primary,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Text(
+                                    text = squad,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = cs.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
 
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            MetaPill(
-                                label = "Lv. ${profile.level}",
-                                containerColor = colorScheme.primaryContainer,
-                                contentColor = colorScheme.onPrimaryContainer,
-                            )
-
-                            profile.region?.takeIf { it.isNotBlank() }?.let { region ->
-                                MetaPill(
-                                    label = region,
-                                    containerColor = colorScheme.surfaceContainerHighest,
-                                    contentColor = colorScheme.onSurfaceVariant,
-                                    leadingContent = {
-                                        if (flag.isNotBlank()) {
-                                            Text(text = flag, fontSize = 11.sp)
-                                        } else {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Public,
-                                                contentDescription = null,
-                                                tint = colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(13.dp),
-                                            )
-                                        }
-                                    },
-                                )
-                            }
-
-                            profile.squad?.takeIf { it.isNotBlank() }?.let { squad ->
-                                MetaPill(
-                                    label = squad,
-                                    containerColor = colorScheme.surfaceContainerHighest,
-                                    contentColor = colorScheme.onSurfaceVariant,
-                                    leadingContent = {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Groups,
-                                            contentDescription = null,
-                                            tint = colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(13.dp),
-                                        )
-                                    },
-                                )
-                            }
-                        }
-
-                        // Copyable Player ID pill with full 48dp touch target
+                        // Copyable ID chip with 48dp accessible touch target
                         Box(
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
@@ -328,29 +345,27 @@ fun PlayerIdentityHeroCard(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .background(colorScheme.surfaceContainerHighest.copy(alpha = 0.85f))
-                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                                    .background(cs.surfaceContainerHighest.copy(alpha = 0.85f))
+                                    .padding(horizontal = 10.dp, vertical = 4.dp),
                             ) {
                                 Text(
                                     text = "ID",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontWeight = FontWeight.Bold,
-                                        letterSpacing = 0.5.sp,
+                                        letterSpacing = 0.4.sp,
                                     ),
-                                    color = colorScheme.primary,
+                                    color = cs.primary,
                                 )
                                 Text(
                                     text = "${profile.id} (${profile.zone})",
-                                    style = MaterialTheme.typography.labelMedium.copy(
-                                        fontWeight = FontWeight.SemiBold,
-                                    ),
-                                    color = colorScheme.onSurface,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = cs.onSurface,
                                     maxLines = 1,
                                 )
                                 Icon(
                                     imageVector = Icons.Rounded.ContentCopy,
                                     contentDescription = stringResource(R.string.cd_copy),
-                                    tint = colorScheme.onSurfaceVariant,
+                                    tint = cs.onSurfaceVariant,
                                     modifier = Modifier.size(13.dp),
                                 )
                             }
@@ -358,11 +373,11 @@ fun PlayerIdentityHeroCard(
                     }
                 }
 
-                // Optional Bio Strip
+                // Optional Bio Quote
                 if (hasBio) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = colorScheme.surfaceContainerLow.copy(alpha = 0.88f),
+                        color = cs.surfaceContainerLow.copy(alpha = 0.92f),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("hero_bio_inline"),
@@ -370,7 +385,7 @@ fun PlayerIdentityHeroCard(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
@@ -379,14 +394,12 @@ fun PlayerIdentityHeroCard(
                                     .width(3.dp)
                                     .height(22.dp)
                                     .clip(CircleShape)
-                                    .background(colorScheme.primary),
+                                    .background(cs.primary),
                             )
                             Text(
                                 text = "“${profile.bio}”",
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    fontStyle = FontStyle.Italic,
-                                ),
-                                color = colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                                color = cs.onSurfaceVariant,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -394,75 +407,84 @@ fun PlayerIdentityHeroCard(
                     }
                 }
 
-                // Clean Stats Tray
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = colorScheme.surfaceContainerLow.copy(alpha = 0.92f),
+                // 3-Column Metric Tiles
+                Row(
                     modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp, horizontal = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IdentityCardStat(
-                            value = formatCount(profile.heroes),
-                            label = "Hero",
-                            modifier = Modifier.weight(1f),
-                        )
-                        StatDivider()
-                        IdentityCardStat(
-                            value = formatCount(profile.skinsTotal),
-                            label = "Skin",
-                            modifier = Modifier.weight(1f),
-                        )
-                        StatDivider()
-                        IdentityCardStat(
-                            value = formatCompactCount(profile.matches),
-                            label = "Match",
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                    IdentityMetricTile(
+                        icon = Icons.Rounded.Shield,
+                        value = formatCount(profile.heroes),
+                        label = "Hero",
+                        modifier = Modifier.weight(1f),
+                    )
+                    IdentityMetricTile(
+                        icon = Icons.Rounded.Style,
+                        value = formatCount(profile.skinsTotal),
+                        label = "Skin",
+                        modifier = Modifier.weight(1f),
+                    )
+                    IdentityMetricTile(
+                        icon = Icons.Rounded.SportsEsports,
+                        value = formatCompactCount(profile.matches),
+                        label = "Match",
+                        modifier = Modifier.weight(1f),
+                    )
                 }
 
-                // Action Buttons Row (accessible 48dp height)
+                // Action Buttons Row (48dp height)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    FilledTonalButton(
-                        onClick = onToggleFavorite,
-                        shape = CircleShape,
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = if (isFavorite) {
-                                colorScheme.primaryContainer
-                            } else {
-                                colorScheme.surfaceContainerHighest
-                            },
-                            contentColor = if (isFavorite) {
-                                colorScheme.onPrimaryContainer
-                            } else {
-                                colorScheme.onSurface
-                            },
-                        ),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .testTag("hero_favorite_button"),
-                    ) {
-                        Icon(
-                            imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                            contentDescription = stringResource(R.string.cd_favorite),
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = if (isFavorite) "Difavoritkan" else "Favorit",
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                            maxLines = 1,
-                        )
+                    if (isFavorite) {
+                        Button(
+                            onClick = onToggleFavorite,
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("hero_favorite_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Favorite,
+                                contentDescription = stringResource(R.string.cd_favorite),
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Difavoritkan",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                maxLines = 1,
+                            )
+                        }
+                    } else {
+                        FilledTonalButton(
+                            onClick = onToggleFavorite,
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = cs.surfaceContainerHighest,
+                                contentColor = cs.onSurface,
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("hero_favorite_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.FavoriteBorder,
+                                contentDescription = stringResource(R.string.cd_favorite),
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Favorit",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                maxLines = 1,
+                            )
+                        }
                     }
 
                     FilledTonalButton(
@@ -486,8 +508,8 @@ fun PlayerIdentityHeroCard(
                         shape = CircleShape,
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = colorScheme.secondaryContainer,
-                            contentColor = colorScheme.onSecondaryContainer,
+                            containerColor = cs.secondaryContainer,
+                            contentColor = cs.onSecondaryContainer,
                         ),
                         modifier = Modifier
                             .weight(1f)
@@ -513,65 +535,43 @@ fun PlayerIdentityHeroCard(
 }
 
 @Composable
-private fun MetaPill(
-    label: String,
-    containerColor: Color,
-    contentColor: Color,
-    leadingContent: (@Composable () -> Unit)? = null,
-) {
-    Surface(
-        shape = CircleShape,
-        color = containerColor,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
-        ) {
-            leadingContent?.invoke()
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun IdentityCardStat(
+private fun IdentityMetricTile(
+    icon: ImageVector,
     value: String,
     label: String,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = cs.surfaceContainerLow.copy(alpha = 0.94f),
         modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = cs.primary,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                color = cs.onSurface,
+                maxLines = 1,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = cs.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
     }
-}
-
-@Composable
-private fun StatDivider() {
-    Box(
-        modifier = Modifier
-            .width(1.dp)
-            .height(26.dp)
-            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
-    )
 }

@@ -265,10 +265,7 @@ fun SkinCategoryCarouselSection(
                 items = skins,
                 key = { index, it -> "${seriesName}_${index}_${it.hero}_${it.name}_${it.code}" },
             ) { _, skin ->
-                WideSkinShowcaseCard(
-                    skin = skin,
-                    onClick = { onSkinClick(skin) },
-                )
+                WideSkinShowcaseCard(skin = skin)
             }
         }
     }
@@ -277,13 +274,11 @@ fun SkinCategoryCarouselSection(
 @Composable
 private fun WideSkinShowcaseCard(
     skin: SkinItem,
-    onClick: () -> Unit,
 ) {
     val seriesLabel = skin.series.trim().takeIf { it.isNotEmpty() }
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
 
     Card(
-        onClick = onClick,
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = surfaceColor),
         modifier = Modifier
