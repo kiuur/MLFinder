@@ -90,6 +90,7 @@ fun PosterGeneratorDialog(
     response: StalkResponse,
     onDismiss: () -> Unit,
     onShowMessage: (String) -> Unit,
+    defaultShowCreatedDate: Boolean = true,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -131,7 +132,8 @@ fun PosterGeneratorDialog(
                 selectedSkinKeys = null,
                 maxSkins = 40,
                 showLabels = true,
-                showCreatedDate = true,
+                showCreatedDate = defaultShowCreatedDate,
+                showPlayerId = true,
             ),
         )
     }
@@ -604,6 +606,15 @@ fun PosterGeneratorDialog(
                                 testTag = "poster_opt_created_date",
                             )
                         }
+                        PixelPosterOptionChip(
+                            label = if (options.showPlayerId) "ID Akun: Ya" else "ID Akun: Tidak",
+                            selected = options.showPlayerId,
+                            enabled = !isGenerating,
+                            onClick = {
+                                options = options.copy(showPlayerId = !options.showPlayerId)
+                            },
+                            testTag = "poster_opt_player_id",
+                        )
                     }
 
                     // Export buttons: Expressive pill tonal + primary pair

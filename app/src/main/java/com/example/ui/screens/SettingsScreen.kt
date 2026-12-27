@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CleaningServices
@@ -107,6 +108,8 @@ fun SettingsScreen(
     onSetShowLatencyBadge: (Boolean) -> Unit,
     onSetSaveHistoryEnabled: (Boolean) -> Unit,
     onSetSkinCardZoomEffect: (Boolean) -> Unit,
+    onSetShowAccountAge: (Boolean) -> Unit = {},
+    onSetShowAffinitySection: (Boolean) -> Unit = {},
     onClearImageCache: () -> Unit,
     onClearAllHistory: () -> Unit,
     onResetSettings: () -> Unit,
@@ -331,6 +334,33 @@ fun SettingsScreen(
                             activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             onCheckedChange = onSetSkinCardZoomEffect,
                             testTag = "switch_skin_zoom",
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        QsToggleTile(
+                            title = "Tgl dibuat & umur",
+                            value = "Info Umur",
+                            checked = settings.showAccountAge,
+                            icon = Icons.Rounded.CalendarMonth,
+                            activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            onCheckedChange = onSetShowAccountAge,
+                            testTag = "switch_show_account_age",
+                            modifier = Modifier.weight(1f),
+                        )
+                        QsToggleTile(
+                            title = "Tampilkan relasi",
+                            value = "Afinitas",
+                            checked = settings.showAffinitySection,
+                            icon = Icons.Rounded.Favorite,
+                            activeContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            onCheckedChange = onSetShowAffinitySection,
+                            testTag = "switch_show_affinity",
                             modifier = Modifier.weight(1f),
                         )
                     }

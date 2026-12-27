@@ -18,6 +18,8 @@ enum class AppColorPalette(val label: String) {
     RED("Merah"),
     YELLOW("Kuning"),
     PURPLE("Ungu"),
+    GREEN("Hijau"),
+    ORANGE("Oranye"),
 }
 
 enum class SkinViewMode { CAROUSEL, LIST }
@@ -30,6 +32,8 @@ data class AppSettings(
     val showLatencyBadge: Boolean = true,
     val saveHistoryEnabled: Boolean = true,
     val skinCardZoomEffect: Boolean = true,
+    val showAccountAge: Boolean = true,
+    val showAffinitySection: Boolean = true,
     val skinViewMode: SkinViewMode = SkinViewMode.CAROUSEL,
     val recentSearchQueries: List<String> = emptyList(),
     val toastSnoozeUntilMillis: Long = 0L,
@@ -44,6 +48,8 @@ class ThemePreferences(private val context: Context) {
         val SHOW_LATENCY_BADGE = booleanPreferencesKey("show_latency_badge")
         val SAVE_HISTORY = booleanPreferencesKey("save_history")
         val SKIN_ZOOM_EFFECT = booleanPreferencesKey("skin_zoom_effect")
+        val SHOW_ACCOUNT_AGE = booleanPreferencesKey("show_account_age")
+        val SHOW_AFFINITY_SECTION = booleanPreferencesKey("show_affinity_section")
         val SKIN_VIEW_MODE = stringPreferencesKey("skin_view_mode")
         val RECENT_SEARCH_QUERIES = stringPreferencesKey("recent_search_queries")
         val TOAST_SNOOZE_UNTIL = longPreferencesKey("toast_snooze_until")
@@ -67,6 +73,8 @@ class ThemePreferences(private val context: Context) {
             showLatencyBadge = prefs[Keys.SHOW_LATENCY_BADGE] ?: true,
             saveHistoryEnabled = prefs[Keys.SAVE_HISTORY] ?: true,
             skinCardZoomEffect = prefs[Keys.SKIN_ZOOM_EFFECT] ?: true,
+            showAccountAge = prefs[Keys.SHOW_ACCOUNT_AGE] ?: true,
+            showAffinitySection = prefs[Keys.SHOW_AFFINITY_SECTION] ?: true,
             skinViewMode = skinMode,
             recentSearchQueries = prefs[Keys.RECENT_SEARCH_QUERIES]
                 ?.split("\n")
@@ -106,6 +114,14 @@ class ThemePreferences(private val context: Context) {
 
     suspend fun setSkinCardZoomEffect(enabled: Boolean) {
         context.settingsDataStore.edit { it[Keys.SKIN_ZOOM_EFFECT] = enabled }
+    }
+
+    suspend fun setShowAccountAge(enabled: Boolean) {
+        context.settingsDataStore.edit { it[Keys.SHOW_ACCOUNT_AGE] = enabled }
+    }
+
+    suspend fun setShowAffinitySection(enabled: Boolean) {
+        context.settingsDataStore.edit { it[Keys.SHOW_AFFINITY_SECTION] = enabled }
     }
 
     suspend fun setSkinViewMode(mode: SkinViewMode) {

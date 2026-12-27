@@ -72,7 +72,7 @@ object NetworkModule {
             .addInterceptor { chain ->
                 val request = chain.request().newBuilder()
                     .header("Accept", "application/json")
-                    .header("User-Agent", "MLFinder-Android/1.7")
+                    .header("User-Agent", "MLFinder-Android/1.8")
                     .build()
                 chain.proceed(request)
             }

@@ -61,6 +61,8 @@ enum class PosterTheme(
     PUTIH("Putih", 0xFFFFFFFF, 0xFF181A20),
     BIRU_PUTIH("Biru Putih", 0xFFEEF5FF, 0xFF1D63ED),
     BIRU("Biru", 0xFF0C1D3D, 0xFF60A5FA),
+    HIJAU("Hijau", 0xFF0C1F18, 0xFF6EE7B7),
+    ORANYE("Oranye", 0xFF21130A, 0xFFFDBA74),
 }
 
 data class PosterOptions(
@@ -71,6 +73,7 @@ data class PosterOptions(
     val maxSkins: Int = 40,
     val showLabels: Boolean = true,
     val showCreatedDate: Boolean = true,
+    val showPlayerId: Boolean = true,
 )
 
 data class PosterProgress(
@@ -148,9 +151,7 @@ object PosterGenerator {
 
     fun hasCreatedDateInfo(response: StalkResponse): Boolean {
         val profile = response.profile ?: return false
-        return !formatAccountCreatedDate(profile.createdDate, profile.creationTimestamp).isNullOrBlank() ||
-            !profile.accountAge.isNullOrBlank() ||
-            profile.totalActiveDays > 0
+        return !formatAccountCreatedDate(profile.createdDate, profile.creationTimestamp).isNullOrBlank()
     }
 
     fun sortedSkins(response: StalkResponse): List<SkinItem> =
@@ -359,6 +360,90 @@ object PosterGenerator {
             heroLabelInk = Color.rgb(144, 176, 228),
             footerBrandInk = Color.rgb(147, 197, 253),
         )
+
+        PosterTheme.HIJAU -> PosterPalette(
+            isLight = false,
+            ink = Color.rgb(232, 248, 240),
+            muted = Color.rgb(144, 194, 172),
+            dim = Color.rgb(98, 146, 126),
+            line = Color.rgb(28, 62, 49),
+            bgTop = Color.rgb(11, 27, 21),
+            bgBot = Color.rgb(6, 16, 12),
+            panel = Color.argb(238, 14, 34, 26),
+            panelSoft = Color.rgb(18, 42, 33),
+            border = Color.rgb(36, 76, 60),
+            borderSoft = Color.rgb(29, 64, 50),
+            card = Color.rgb(19, 44, 34),
+            accent = Color.rgb(110, 231, 183),
+            meshColor = Color.argb(12, 110, 231, 183),
+            haloColor = Color.argb(54, 16, 185, 129),
+            scrimR = 7,
+            scrimG = 19,
+            scrimB = 14,
+            vBlendR = 9,
+            vBlendG = 23,
+            vBlendB = 18,
+            headerFallbackTop = Color.rgb(19, 54, 41),
+            headerFallbackBot = Color.rgb(9, 24, 18),
+            headerNameShadow = Color.argb(150, 3, 12, 8),
+            headerMetaInk = Color.rgb(192, 234, 214),
+            avatarBorder = Color.rgb(72, 158, 124),
+            avatarGradTop = Color.rgb(28, 72, 55),
+            avatarGradBot = Color.rgb(12, 34, 26),
+            tierCardFill = Color.rgb(16, 38, 30),
+            tierTopAccent = Color.rgb(110, 231, 183),
+            tierNameInk = Color.rgb(182, 226, 206),
+            chipInk = Color.rgb(206, 242, 226),
+            chipDot = Color.rgb(110, 231, 183),
+            mountainFill = Color.argb(40, 110, 231, 183),
+            mountainStroke = Color.rgb(110, 231, 183),
+            cardFallbackTop = Color.rgb(26, 62, 48),
+            cardFallbackBot = Color.rgb(12, 30, 23),
+            heroLabelInk = Color.rgb(138, 188, 166),
+            footerBrandInk = Color.rgb(134, 239, 172),
+        )
+
+        PosterTheme.ORANYE -> PosterPalette(
+            isLight = false,
+            ink = Color.rgb(252, 240, 230),
+            muted = Color.rgb(204, 168, 142),
+            dim = Color.rgb(156, 122, 98),
+            line = Color.rgb(66, 40, 24),
+            bgTop = Color.rgb(29, 16, 9),
+            bgBot = Color.rgb(15, 9, 5),
+            panel = Color.argb(238, 36, 21, 12),
+            panelSoft = Color.rgb(44, 26, 16),
+            border = Color.rgb(82, 50, 30),
+            borderSoft = Color.rgb(68, 42, 26),
+            card = Color.rgb(48, 28, 17),
+            accent = Color.rgb(253, 186, 116),
+            meshColor = Color.argb(12, 253, 186, 116),
+            haloColor = Color.argb(52, 249, 115, 22),
+            scrimR = 20,
+            scrimG = 11,
+            scrimB = 6,
+            vBlendR = 24,
+            vBlendG = 13,
+            vBlendB = 7,
+            headerFallbackTop = Color.rgb(58, 32, 16),
+            headerFallbackBot = Color.rgb(22, 12, 7),
+            headerNameShadow = Color.argb(150, 12, 5, 2),
+            headerMetaInk = Color.rgb(244, 210, 180),
+            avatarBorder = Color.rgb(168, 108, 66),
+            avatarGradTop = Color.rgb(74, 42, 22),
+            avatarGradBot = Color.rgb(34, 20, 11),
+            tierCardFill = Color.rgb(40, 24, 14),
+            tierTopAccent = Color.rgb(253, 186, 116),
+            tierNameInk = Color.rgb(238, 202, 172),
+            chipInk = Color.rgb(248, 222, 198),
+            chipDot = Color.rgb(253, 186, 116),
+            mountainFill = Color.argb(40, 253, 186, 116),
+            mountainStroke = Color.rgb(253, 186, 116),
+            cardFallbackTop = Color.rgb(64, 38, 22),
+            cardFallbackBot = Color.rgb(30, 18, 10),
+            heroLabelInk = Color.rgb(198, 162, 136),
+            footerBrandInk = Color.rgb(253, 186, 116),
+        )
     }
 
     suspend fun generate(
@@ -445,9 +530,10 @@ object PosterGenerator {
         }
 
         val renderAccountAge = options.showCreatedDate && hasCreatedDateInfo(response)
-        val accountPanelH = if (renderAccountAge) 78 else 0
-        val barY = if (renderAccountAge) HEADER_H + 18 + accountPanelH + 26 else BASE_BAR_Y
-        val gridY = if (renderAccountAge) barY + 70 else BASE_GRID_Y
+        val accountPanelH = if (renderAccountAge) 114 else 0
+        val accountPanelY = HEADER_H + 34
+        val barY = if (renderAccountAge) accountPanelY + accountPanelH + 46 else BASE_BAR_Y
+        val gridY = if (renderAccountAge) barY + 72 else BASE_GRID_Y
 
         val cols = pickColumns(n)
         val g = geom(cols)
@@ -467,7 +553,7 @@ object PosterGenerator {
 
         // 4. Header backdrop + feathered featured hero + scrims + title/meta/sub
         val featuredBmp = featuredSkin?.img?.let { bitmaps[it] }
-        drawHeader(canvas, response, featuredBmp, boldTypeface, regTypeface, pal)
+        drawHeader(canvas, response, featuredBmp, boldTypeface, regTypeface, pal, options.showPlayerId)
 
         // Hairline divider under header
         val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -486,12 +572,12 @@ object PosterGenerator {
         // 7. Right panel (Top 8 skin series with signature mountain spark-peak charts)
         drawRightPanel(canvas, response, boldTypeface, regTypeface, pal)
 
-        // 7b. Optional Account Created Date & Age strip (moved to former Affinity slot)
+        // 7b. Optional Account Created Date panel (matched to outer panel surface & generous spacing)
         if (renderAccountAge) {
             drawAccountAgePanel(
                 canvas = canvas,
                 response = response,
-                y0 = (HEADER_H + 18).toFloat(),
+                y0 = accountPanelY.toFloat(),
                 panelH = accountPanelH.toFloat(),
                 boldTf = boldTypeface,
                 pal = pal,
@@ -577,7 +663,7 @@ object PosterGenerator {
         canvas.drawLine(M.toFloat(), fy - 18f, (W - M).toFloat(), fy - 18f, thinLine)
 
         val totalOwned = max(response.profile?.skinsTotal ?: 0, response.skins.size)
-        val idInfo = if (profile != null && profile.id > 0L) {
+        val idInfo = if (options.showPlayerId && profile != null && profile.id > 0L) {
             " · ID ${profile.id} (${profile.zone})"
         } else {
             ""
@@ -731,6 +817,7 @@ object PosterGenerator {
         boldTf: Typeface,
         regTf: Typeface,
         pal: PosterPalette,
+        showPlayerId: Boolean,
     ) {
         val profile = response.profile
         if (featured == null) {
@@ -850,7 +937,7 @@ object PosterGenerator {
         canvas.drawText(fitName, x, 40f + textBaselineOffset(namePaint), namePaint)
 
         val metaParts = buildList {
-            if (profile != null && profile.id > 0L) add("ID ${profile.id} (${profile.zone})")
+            if (showPlayerId && profile != null && profile.id > 0L) add("ID ${profile.id} (${profile.zone})")
             profile?.region?.takeIf { it.isNotBlank() }?.let(::add)
             profile?.rank?.takeIf { it.isNotBlank() }?.let { r ->
                 add(if (profile.stars > 0) "$r • ${profile.stars}★" else r)
@@ -1231,64 +1318,75 @@ object PosterGenerator {
     ) {
         val profile = response.profile ?: return
         val createdFormatted = formatAccountCreatedDate(profile.createdDate, profile.creationTimestamp)
-        val ageText = profile.accountAge?.takeIf { it.isNotBlank() }
-            ?: if (profile.totalActiveDays > 0) {
-                "~${formatDots(profile.totalActiveDays)} hari aktif"
-            } else {
-                null
-            }
-        val items = buildList {
-            if (!createdFormatted.isNullOrBlank()) add("Akun dibuat: $createdFormatted")
-            if (!ageText.isNullOrBlank()) add("Umur akun: $ageText")
-        }
-        if (items.isEmpty()) return
+            ?.takeIf { it.isNotBlank() }
+            ?: return
 
         val x0 = M.toFloat()
         val x1 = (W - M).toFloat()
-        val pad = 18f
+        val pad = 30f
+        // Use the exact same panel surface, radius, and border as Left/Middle/Right panels
         drawPanel(canvas, RectF(x0, y0, x1, y0 + panelH), 20f, pal)
 
-        val labelP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = boldTf
-            textSize = 14f
-            color = pal.dim
-        }
-        val boxFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = pal.tierCardFill }
-        val boxStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            color = pal.borderSoft
-            strokeWidth = 1f
-        }
-        val pillP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val accentBarP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = pal.tierTopAccent }
+        val sectionP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = boldTf
             textSize = 15f
-            color = pal.chipInk
+            color = pal.dim
         }
-        val dotP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = pal.accent }
-
-        val pillH = 36f
-        val rowY = y0 + (panelH - pillH) / 2f
-        val lblEnd = drawSpaced(canvas, x0 + pad, rowY + 11f, "INFO AKUN", labelP, 4f)
-
-        var tx = lblEnd + 18f
-        items.forEach { text ->
-            val maxAvail = (x1 - pad - tx).coerceAtLeast(120f)
-            val display = clipText(pillP, text, maxAvail - 36f)
-            val cw = pillP.measureText(display) + 34f
-            if (tx + cw <= x1 - pad + 2f) {
-                val rect = RectF(tx, rowY, tx + cw, rowY + pillH)
-                canvas.drawRoundRect(rect, 10f, 10f, boxFill)
-                canvas.drawRoundRect(rect, 10f, 10f, boxStroke)
-                canvas.drawCircle(tx + 14f, rowY + pillH / 2f, 4f, dotP)
-                canvas.drawText(
-                    display,
-                    tx + 26f,
-                    rowY + (pillH - pillP.textSize) / 2f - 1f + textBaselineOffset(pillP),
-                    pillP,
-                )
-                tx += cw + 12f
-            }
+        val dividerP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = pal.line
+            strokeWidth = 1f
         }
+        val eyebrowP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = boldTf
+            textSize = 13f
+            color = pal.dim
+        }
+        val valP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = boldTf
+            color = pal.ink
+        }
+
+        // Left subtle accent indicator matching tier cards
+        canvas.drawRoundRect(
+            RectF(x0 + pad, y0 + 28f, x0 + pad + 5f, y0 + panelH - 28f),
+            3f,
+            3f,
+            accentBarP,
+        )
+
+        val sectionEndX = drawSpaced(
+            canvas,
+            x0 + pad + 26f,
+            y0 + (panelH - sectionP.textSize) / 2f,
+            "INFO AKUN",
+            sectionP,
+            5f,
+        )
+
+        val divX = sectionEndX + 42f
+        canvas.drawLine(divX, y0 + 24f, divX, y0 + panelH - 24f, dividerP)
+
+        val contentX = divX + 42f
+        val maxValW = (x1 - pad - contentX).coerceAtLeast(320f)
+
+        drawSpaced(
+            canvas,
+            contentX,
+            y0 + 26f,
+            "TANGGAL DIBUAT",
+            eyebrowP,
+            4f,
+        )
+
+        val (fitVal, valSize) = fitTextAndSize(valP, createdFormatted, 34f, maxValW, 22f)
+        valP.textSize = valSize
+        canvas.drawText(
+            fitVal,
+            contentX,
+            y0 + 50f + textBaselineOffset(valP),
+            valP,
+        )
     }
 
     private fun drawMountain(

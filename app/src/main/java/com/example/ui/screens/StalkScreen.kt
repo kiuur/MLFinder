@@ -159,6 +159,8 @@ fun StalkScreen(
     showPlayerBio: Boolean,
     showLatencyBadge: Boolean,
     skinZoomEffect: Boolean,
+    showAccountAge: Boolean = true,
+    showAffinitySection: Boolean = true,
     skinViewMode: SkinViewMode,
     onSkinViewModeChange: (SkinViewMode) -> Unit,
     onUserIdChange: (String) -> Unit,
@@ -326,6 +328,8 @@ fun StalkScreen(
                                     showPlayerBio = showPlayerBio,
                                     showLatencyBadge = showLatencyBadge,
                                     skinZoomEffect = skinZoomEffect,
+                                    showAccountAge = showAccountAge,
+                                    showAffinitySection = showAffinitySection,
                                     skinViewMode = skinViewMode,
                                     onSkinViewModeChange = onSkinViewModeChange,
                                     onToggleFavorite = {
@@ -347,6 +351,7 @@ fun StalkScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HomeWelcomeSection(
     showQuickStalkForm: Boolean,
@@ -751,24 +756,108 @@ private fun HomeWelcomeSection(
             }
         }
 
-        // Recent Search Queries
-        if (recentSearchQueries.isNotEmpty()) {
-            Column(
+        // Popular Example Searches so Home feels lively & actionable on first open
+        val exampleSearches = remember {
+            listOf(
+                "Skylar" to "Gold Lane",
+                "BAGASDC" to "Kreator",
+                "Kairi" to "Jungler",
+                "Sanz" to "Mid Lane",
+                "Lemon" to "Veteran",
+                "JessNoLimit" to "Kreator",
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "Contoh Pencarian",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "Tap untuk cari",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                    .testTag("home_example_searches"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = "Pencarian Terakhir",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+                exampleSearches.forEach { (name, tag) ->
+                    Surface(
+                        onClick = { onSearchQueryChipClick(name) },
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("home_example_${name.lowercase()}"),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Search,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                            )
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                            ) {
+                                Text(
+                                    text = tag,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Recent Search Queries (always shown so Home never looks sparse)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = "Pencarian Terakhir",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                if (recentSearchQueries.isNotEmpty()) {
                     TextButton(
                         onClick = onClearSearchQueries,
                         modifier = Modifier.testTag("home_clear_queries_button"),
@@ -776,6 +865,8 @@ private fun HomeWelcomeSection(
                         Text("Hapus")
                     }
                 }
+            }
+            if (recentSearchQueries.isNotEmpty()) {
                 val shownQueries = recentSearchQueries.take(5)
                 Surface(
                     shape = MaterialTheme.shapes.large,
@@ -821,24 +912,103 @@ private fun HomeWelcomeSection(
                         }
                     }
                 }
+            } else {
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("home_recent_queries_empty"),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        PixelIconBadge(
+                            icon = Icons.Rounded.Schedule,
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            size = 42.dp,
+                            iconSize = 20.dp,
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = "Belum ada pencarian terakhir",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = "Tap contoh nama di atas atau cari nickname pemain lain.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
             }
         }
 
-        // Recent Accounts Shelf
-        if (recentHistory.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionHeader(
-                    title = stringResource(R.string.home_recent_title),
-                    actionLabel = stringResource(R.string.nav_history),
-                    onActionClick = onViewAllHistory,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
+        // Recent Accounts Shelf (always shown with inviting empty state when empty)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionHeader(
+                title = stringResource(R.string.home_recent_title),
+                actionLabel = stringResource(R.string.nav_history),
+                onActionClick = onViewAllHistory,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            if (recentHistory.isNotEmpty()) {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(recentHistory.take(8), key = { it.accountKey }) { entry ->
                         RecentProfileCard(entry = entry, onClick = { onOpenHistoryEntry(entry) })
+                    }
+                }
+            } else {
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .testTag("home_history_empty"),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        PixelIconBadge(
+                            icon = Icons.Rounded.History,
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            size = 42.dp,
+                            iconSize = 20.dp,
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = "Riwayat akun masih kosong",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = "Profil yang pernah kamu buka akan muncul di sini otomatis.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
@@ -1092,6 +1262,8 @@ private fun ProfileShowcaseContent(
     showPlayerBio: Boolean,
     showLatencyBadge: Boolean,
     skinZoomEffect: Boolean,
+    showAccountAge: Boolean,
+    showAffinitySection: Boolean,
     skinViewMode: SkinViewMode,
     onSkinViewModeChange: (SkinViewMode) -> Unit,
     onToggleFavorite: () -> Unit,
@@ -1110,6 +1282,7 @@ private fun ProfileShowcaseContent(
             response = response,
             onDismiss = { showPosterDialog = false },
             onShowMessage = onShowToast,
+            defaultShowCreatedDate = showAccountAge,
         )
     }
 
@@ -1423,16 +1596,18 @@ private fun ProfileShowcaseContent(
             if (!profile.location.isNullOrBlank()) {
                 add(Triple(Icons.Rounded.LocationOn, "Lokasi", profile.location) to false)
             }
-            val createdFormatted = formatAccountCreatedDate(profile.createdDate, profile.creationTimestamp)
-            if (!createdFormatted.isNullOrBlank()) {
-                add(Triple(Icons.Rounded.CalendarMonth, "Tanggal Dibuat", createdFormatted) to false)
+            if (showAccountAge) {
+                val createdFormatted = formatAccountCreatedDate(profile.createdDate, profile.creationTimestamp)
+                if (!createdFormatted.isNullOrBlank()) {
+                    add(Triple(Icons.Rounded.CalendarMonth, "Tanggal Dibuat", createdFormatted) to false)
+                }
+                val accountAgeLabel = profile.accountAge?.takeIf { it.isNotBlank() }
+                    ?: if (profile.totalActiveDays > 0) "~${formatCount(profile.totalActiveDays)} hari aktif" else null
+                if (!accountAgeLabel.isNullOrBlank()) {
+                    add(Triple(Icons.Rounded.HourglassBottom, "Umur Akun", accountAgeLabel) to false)
+                }
             }
-            val accountAgeLabel = profile.accountAge?.takeIf { it.isNotBlank() }
-                ?: if (profile.totalActiveDays > 0) "~${formatCount(profile.totalActiveDays)} hari aktif" else null
-            if (!accountAgeLabel.isNullOrBlank()) {
-                add(Triple(Icons.Rounded.HourglassBottom, "Umur Akun", accountAgeLabel) to false)
-            }
-            if (response.affinity == null && (!profile.affinityStatus.isNullOrBlank() || profile.affinityTotal > 0)) {
+            if (showAffinitySection && response.affinity == null && (!profile.affinityStatus.isNullOrBlank() || profile.affinityTotal > 0)) {
                 val affinitySummary = buildString {
                     if (profile.affinityTotal > 0) append("${formatCount(profile.affinityTotal)} partner")
                     if (!profile.affinityStatus.isNullOrBlank()) {
@@ -1480,8 +1655,10 @@ private fun ProfileShowcaseContent(
         }
 
         // Affinity section (without avatar_url / images, read-only)
-        response.affinity?.let { affinity ->
-            AffinitySection(affinity = affinity)
+        if (showAffinitySection) {
+            response.affinity?.let { affinity ->
+                AffinitySection(affinity = affinity)
+            }
         }
 
         Column(

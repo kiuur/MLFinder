@@ -66,6 +66,7 @@ fun SkinsScreen(
     searchQuery: String,
     zoomEffect: Boolean,
     skinViewMode: SkinViewMode,
+    showAccountAge: Boolean = true,
     onSkinViewModeChange: (SkinViewMode) -> Unit,
     onQueryChange: (String) -> Unit,
     onSkinClick: (SkinItem) -> Unit,
@@ -136,6 +137,7 @@ fun SkinsScreen(
             response = response,
             onDismiss = { showPosterDialog = false },
             onShowMessage = onShowToast,
+            defaultShowCreatedDate = showAccountAge,
         )
     }
 

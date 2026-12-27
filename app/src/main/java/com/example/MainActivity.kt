@@ -424,6 +424,7 @@ private fun MlFinderApp(
                                 searchQuery = skinSearchQuery,
                                 zoomEffect = settings.skinCardZoomEffect,
                                 skinViewMode = settings.skinViewMode,
+                                showAccountAge = settings.showAccountAge,
                                 onSkinViewModeChange = viewModel::setSkinViewMode,
                                 onQueryChange = viewModel::updateSkinSearchQuery,
                                 onSkinClick = viewModel::openSkinDetail,
@@ -450,6 +451,8 @@ private fun MlFinderApp(
                                     showPlayerBio = settings.showPlayerBio,
                                     showLatencyBadge = settings.showLatencyBadge,
                                     skinZoomEffect = settings.skinCardZoomEffect,
+                                    showAccountAge = settings.showAccountAge,
+                                    showAffinitySection = settings.showAffinitySection,
                                     skinViewMode = settings.skinViewMode,
                                     onSkinViewModeChange = viewModel::setSkinViewMode,
                                     onUserIdChange = viewModel::onUserIdChange,
@@ -536,6 +539,8 @@ private fun MlFinderApp(
                                     onSetShowLatencyBadge = viewModel::setShowLatencyBadge,
                                     onSetSaveHistoryEnabled = viewModel::setSaveHistoryEnabled,
                                     onSetSkinCardZoomEffect = viewModel::setSkinCardZoomEffect,
+                                    onSetShowAccountAge = viewModel::setShowAccountAge,
+                                    onSetShowAffinitySection = viewModel::setShowAffinitySection,
                                     onClearImageCache = {
                                         context.imageLoader.memoryCache?.clear()
                                         context.imageLoader.diskCache?.clear()

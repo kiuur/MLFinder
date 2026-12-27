@@ -254,6 +254,14 @@ class StalkViewModel(
         viewModelScope.launch { preferences.setSkinCardZoomEffect(enabled) }
     }
 
+    fun setShowAccountAge(enabled: Boolean) {
+        viewModelScope.launch { preferences.setShowAccountAge(enabled) }
+    }
+
+    fun setShowAffinitySection(enabled: Boolean) {
+        viewModelScope.launch { preferences.setShowAffinitySection(enabled) }
+    }
+
     fun snoozeStartupToasts(days: Int) {
         val now = System.currentTimeMillis()
         val until = now + (days.toLong() * 24L * 60L * 60L * 1000L)

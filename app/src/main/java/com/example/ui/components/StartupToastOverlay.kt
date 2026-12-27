@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,6 +27,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -33,6 +35,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
@@ -47,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.ExpressiveMotion
 import com.example.ui.theme.TierDeluxeColor
+import kotlinx.coroutines.launch
 
 private data class StartupToastItem(
     val id: String,
@@ -99,6 +104,13 @@ fun StartupToastOverlay(
                 primaryLabel = "Telegram",
                 primaryUrl = "https://t.me/yth_kurth",
                 copyValue = "@yth_kurth",
+            ),
+            StartupToastItem(
+                id = "free_notice",
+                title = "100% Gratis",
+                body = "MLFinder gratis sepenuhnya dan tidak dijual sama sekali. Hati-hati jika ada pihak yang memperjualbelikannya.",
+                icon = Icons.Rounded.VerifiedUser,
+                accent = primary,
             ),
             StartupToastItem(
                 id = "deluxe_support",
@@ -141,6 +153,8 @@ fun StartupToastOverlay(
         exit = fadeOut(tween(160)),
     ) {
         val pagerState = rememberPagerState(pageCount = { items.size })
+        val coroutineScope = rememberCoroutineScope()
+        val isLastPage = pagerState.currentPage >= items.lastIndex
 
         Box(
             modifier = Modifier
@@ -149,7 +163,7 @@ fun StartupToastOverlay(
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                    onClick = confirmClose,
+                    onClick = { if (isLastPage) confirmClose() },
                 ),
             contentAlignment = Alignment.Center,
         ) {
@@ -177,6 +191,7 @@ fun StartupToastOverlay(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .padding(start = 20.dp, end = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -214,19 +229,23 @@ fun StartupToastOverlay(
                                     }
                                 }
                             }
-                            IconButton(
-                                onClick = confirmClose,
-                                modifier = Modifier.testTag("startup_toast_close"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = "Tutup",
-                                )
+                            if (isLastPage) {
+                                IconButton(
+                                    onClick = confirmClose,
+                                    modifier = Modifier.testTag("startup_toast_close"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Close,
+                                        contentDescription = "Tutup",
+                                    )
+                                }
+                            } else {
+                                Spacer(modifier = Modifier.size(48.dp))
                             }
                         }
 
-                        // Badge, gaps and button are fixed; the two-line body grows with the font scale.
-                        val pageHeight = with(LocalDensity.current) { 116.dp + 48.sp.toDp() }
+                        // Badge, gaps and button are fixed; the body grows with the font scale.
+                        val pageHeight = with(LocalDensity.current) { 124.dp + 68.sp.toDp() }
                         HorizontalPager(
                             state = pagerState,
                             modifier = Modifier
@@ -270,7 +289,7 @@ fun StartupToastOverlay(
                                         text = item.body,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 2,
+                                        maxLines = 3,
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                 }
@@ -347,11 +366,31 @@ fun StartupToastOverlay(
                                 )
                             }
 
-                            FilledTonalButton(
-                                onClick = confirmClose,
-                                modifier = Modifier.testTag("toast_done_button"),
-                            ) {
-                                Text(text = if (hideForFiveDays) "Simpan" else "Tutup")
+                            if (isLastPage) {
+                                FilledTonalButton(
+                                    onClick = confirmClose,
+                                    modifier = Modifier.testTag("toast_done_button"),
+                                ) {
+                                    Text(text = if (hideForFiveDays) "Simpan" else "Tutup")
+                                }
+                            } else {
+                                Button(
+                                    onClick = {
+                                        val nextPage = (pagerState.currentPage + 1).coerceAtMost(items.lastIndex)
+                                        coroutineScope.launch {
+                                            pagerState.animateScrollToPage(nextPage)
+                                        }
+                                    },
+                                    modifier = Modifier.testTag("toast_next_button"),
+                                ) {
+                                    Text(text = "Next")
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
                             }
                         }
                     }

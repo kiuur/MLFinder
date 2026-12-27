@@ -1,7 +1,6 @@
 package com.example.ui.components
 
 import android.content.Intent
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,13 +8,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,6 +28,8 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,16 +38,12 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,9 +57,10 @@ import com.example.data.remote.PlayerProfile
 import com.example.data.remote.StalkResponse
 
 /**
- * Show-stopping 16:9 horizontal Street-Chrome Player ID Pass preserving the untouched
- * original colors and contrast of the custom graffiti background (zero blue/palette tint).
+ * Clean Material 3 Expressive player identity card with subtle faded texture
+ * that adapts seamlessly across light/dark modes and all app color palettes.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlayerIdentityHeroCard(
     response: StalkResponse,
@@ -76,110 +74,60 @@ fun PlayerIdentityHeroCard(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val colorScheme = MaterialTheme.colorScheme
     val cardShape = RoundedCornerShape(28.dp)
     val flag = regionFlagEmoji(profile.regionCode)
     val seasonText = profile.seasonRanked?.takeIf { it.isNotBlank() }
         ?: profile.season?.takeIf { it.isNotBlank() }
     val hasBio = showPlayerBio && !profile.bio.isNullOrBlank()
-    val heroTextShadow = Shadow(
-        color = Color.Black.copy(alpha = 0.92f),
-        offset = Offset(0f, 2f),
-        blurRadius = 8f,
-    )
 
-    Box(
+    Surface(
+        shape = cardShape,
+        color = colorScheme.surfaceContainerHigh,
+        tonalElevation = 2.dp,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 16.dp)
+            .border(
+                width = 1.dp,
+                color = colorScheme.outlineVariant.copy(alpha = 0.45f),
+                shape = cardShape,
+            )
+            .testTag("player_identity_card"),
     ) {
-        // 16:9 collector pass with untouched graffiti artwork; grows taller with larger text so controls stay usable
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f / LocalDensity.current.fontScale.coerceAtLeast(1f))
-                .shadow(
-                    elevation = 16.dp,
-                    shape = cardShape,
-                    ambientColor = Color.Black.copy(alpha = 0.45f),
-                    spotColor = Color.Black.copy(alpha = 0.55f),
-                )
-                .clip(cardShape)
-                .border(
-                    width = 1.4.dp,
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.65f),
-                            Color.White.copy(alpha = 0.16f),
-                            Color.White.copy(alpha = 0.42f),
-                        ),
-                    ),
-                    shape = cardShape,
-                )
-                .testTag("player_identity_card"),
-        ) {
-            // Raw untouched graffiti background
+        Box(modifier = Modifier.fillMaxWidth()) {
+            // Very subtle decorative texture kept quiet so text stays crystal clear
             Image(
                 painter = painterResource(id = R.drawable.img_player_card_bg),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .matchParentSize()
+                    .alpha(0.06f),
             )
 
-            // Ultra-subtle diagonal chrome sheen & edge vignette (keeps center graffiti crisp & raw)
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                drawRect(
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.10f),
-                            Color.Transparent,
-                            Color.Transparent,
-                            Color.Black.copy(alpha = 0.36f),
-                        ),
-                        start = Offset.Zero,
-                        end = Offset(size.width, size.height),
-                    ),
-                )
-                // Soft localized bottom edge depth solely behind the chrome dock
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colorStops = arrayOf(
-                            0.0f to Color.Black.copy(alpha = 0.18f),
-                            0.35f to Color.Transparent,
-                            0.65f to Color.Transparent,
-                            1.0f to Color.Black.copy(alpha = 0.46f),
+            // Soft theme-matched tonal gradient wash for calm visual depth
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                colorScheme.primaryContainer.copy(alpha = 0.36f),
+                                colorScheme.surfaceContainerHigh.copy(alpha = 0.90f),
+                                colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
+                            ),
                         ),
                     ),
-                )
-                // Collector card silver corner brackets
-                val inset = 9.dp.toPx()
-                val arm = 12.dp.toPx()
-                val stroke = 1.3.dp.toPx()
-                val bracketColor = Color.White.copy(alpha = 0.48f)
-
-                // Top-left
-                drawLine(bracketColor, Offset(inset, inset), Offset(inset + arm, inset), strokeWidth = stroke, cap = StrokeCap.Round)
-                drawLine(bracketColor, Offset(inset, inset), Offset(inset, inset + arm), strokeWidth = stroke, cap = StrokeCap.Round)
-                // Top-right
-                drawLine(bracketColor, Offset(size.width - inset, inset), Offset(size.width - inset - arm, inset), strokeWidth = stroke, cap = StrokeCap.Round)
-                drawLine(bracketColor, Offset(size.width - inset, inset), Offset(size.width - inset, inset + arm), strokeWidth = stroke, cap = StrokeCap.Round)
-                // Bottom-left
-                drawLine(bracketColor, Offset(inset, size.height - inset), Offset(inset + arm, size.height - inset), strokeWidth = stroke, cap = StrokeCap.Round)
-                drawLine(bracketColor, Offset(inset, size.height - inset), Offset(inset, size.height - inset - arm), strokeWidth = stroke, cap = StrokeCap.Round)
-                // Bottom-right
-                drawLine(bracketColor, Offset(size.width - inset, size.height - inset), Offset(size.width - inset - arm, size.height - inset), strokeWidth = stroke, cap = StrokeCap.Round)
-                drawLine(bracketColor, Offset(size.width - inset, size.height - inset), Offset(size.width - inset, size.height - inset - arm), strokeWidth = stroke, cap = StrokeCap.Round)
-            }
+            )
 
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        horizontal = 15.dp,
-                        vertical = if (hasBio) 10.dp else 12.dp,
-                    ),
-                verticalArrangement = Arrangement.SpaceBetween,
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                // Top VIP Pass strip
+                // Top Status Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -191,266 +139,178 @@ fun PlayerIdentityHeroCard(
                         modifier = Modifier.weight(1f, fill = false),
                     ) {
                         if (profile.live) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(Color.White)
-                                    .padding(horizontal = 8.dp, vertical = 2.5.dp),
+                            Surface(
+                                shape = CircleShape,
+                                color = colorScheme.primary,
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(5.dp)
-                                        .clip(CircleShape)
-                                        .background(Color.Black),
-                                )
-                                Text(
-                                    text = "LIVE",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 8.5.sp,
-                                        fontWeight = FontWeight.Black,
-                                        letterSpacing = 0.6.sp,
-                                    ),
-                                    color = Color.Black,
-                                    maxLines = 1,
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(colorScheme.onPrimary),
+                                    )
+                                    Text(
+                                        text = "LIVE",
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            letterSpacing = 0.5.sp,
+                                        ),
+                                        color = colorScheme.onPrimary,
+                                        maxLines = 1,
+                                    )
+                                }
                             }
                         }
 
                         if (showLatencyBadge) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(Color.Black.copy(alpha = 0.64f))
-                                    .border(0.75.dp, Color.White.copy(alpha = 0.30f), CircleShape)
-                                    .padding(horizontal = 8.dp, vertical = 2.5.dp),
+                            Surface(
+                                shape = CircleShape,
+                                color = colorScheme.surfaceContainerHighest,
                             ) {
                                 Text(
                                     text = when {
                                         fromLocalCache -> "SNAPSHOT"
-                                        response.cached -> "CACHED • ${formatDurationMs(response.ms)}"
+                                        response.cached -> "Cached • ${formatDurationMs(response.ms)}"
                                         else -> formatDurationMs(response.ms)
                                     },
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 8.5.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = 0.4.sp,
+                                        fontWeight = FontWeight.SemiBold,
                                     ),
-                                    color = Color.White,
+                                    color = colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 )
                             }
                         }
                     }
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (seasonText != null) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(Color.Black.copy(alpha = 0.64f))
-                                    .border(0.75.dp, Color.White.copy(alpha = 0.28f), CircleShape)
-                                    .padding(horizontal = 8.dp, vertical = 2.5.dp),
-                            ) {
-                                Text(
-                                    text = seasonText,
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 8.5.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        letterSpacing = 0.3.sp,
-                                    ),
-                                    color = Color.White,
-                                    maxLines = 1,
-                                )
-                            }
+                    if (seasonText != null) {
+                        Surface(
+                            shape = CircleShape,
+                            color = colorScheme.secondaryContainer,
+                        ) {
+                            Text(
+                                text = seasonText,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                ),
+                                color = colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            )
                         }
-                        Text(
-                            text = "ID PASS",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 8.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                letterSpacing = 1.1.sp,
-                                shadow = heroTextShadow,
-                            ),
-                            color = Color.White.copy(alpha = 0.85f),
-                            maxLines = 1,
-                        )
                     }
                 }
 
-                // Dramatic Centerpiece Identity Row: Chrome-Framed Avatar + Bold Name + Chips
+                // Avatar + Player Identity Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    // Double-framed silver/white avatar pedestal
-                    val outerSize = if (hasBio) 66.dp else 78.dp
-                    val avatarSize = if (hasBio) 58.dp else 68.dp
-                    val avatarRadius = if (hasBio) 17 else 20
-                    Box(contentAlignment = Alignment.Center) {
-                        // Subtle offset backplate echoing street-poster depth
-                        Box(
-                            modifier = Modifier
-                                .size(outerSize)
-                                .offset(x = 2.5.dp, y = 2.5.dp)
-                                .clip(RoundedCornerShape(avatarRadius + 4))
-                                .background(Color.Black.copy(alpha = 0.65f))
-                                .border(0.8.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(avatarRadius + 4)),
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(outerSize)
-                                .clip(RoundedCornerShape(avatarRadius + 4))
-                                .border(
-                                    width = 1.8.dp,
-                                    brush = Brush.linearGradient(
-                                        colors = listOf(Color.White, Color.White.copy(alpha = 0.45f)),
-                                    ),
-                                    shape = RoundedCornerShape(avatarRadius + 4),
-                                ),
-                        )
+                    Box(
+                        modifier = Modifier
+                            .size(76.dp)
+                            .clip(RoundedCornerShape(22.dp))
+                            .border(
+                                width = 2.dp,
+                                color = colorScheme.primary.copy(alpha = 0.35f),
+                                shape = RoundedCornerShape(22.dp),
+                            )
+                            .padding(3.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         PlayerAvatar(
                             url = profile.avatar,
                             contentDescription = stringResource(R.string.cd_avatar),
-                            modifier = Modifier.size(avatarSize),
-                            cornerRadiusDp = avatarRadius,
+                            modifier = Modifier.size(70.dp),
+                            cornerRadiusDp = 18,
                         )
-                        Surface(
-                            shape = CircleShape,
-                            color = Color.White,
-                            shadowElevation = 4.dp,
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .offset(y = 6.dp)
-                                .border(1.4.dp, Color.Black, CircleShape),
-                        ) {
-                            Text(
-                                text = "LV.${profile.level}",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 8.5.sp,
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = 0.4.sp,
-                                ),
-                                color = Color.Black,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.5.dp),
-                            )
-                        }
                     }
 
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(3.5.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text(
                                 text = profile.nickname,
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontSize = if (hasBio) 20.sp else 22.sp,
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = (-0.5).sp,
-                                    shadow = heroTextShadow,
+                                style = MaterialTheme.typography.headlineSmall.copy(
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = (-0.4).sp,
                                 ),
-                                color = Color.White,
+                                color = colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false),
                             )
                             if (profile.verified) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(19.dp)
-                                        .clip(CircleShape)
-                                        .background(Color.White),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Verified,
-                                        contentDescription = "Terverifikasi",
-                                        tint = Color.Black,
-                                        modifier = Modifier.size(14.dp),
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Icons.Rounded.Verified,
+                                    contentDescription = "Terverifikasi",
+                                    tint = colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
                             }
                         }
 
-                        // Frosted monochrome meta chips (region + squad)
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
+                            MetaPill(
+                                label = "Lv. ${profile.level}",
+                                containerColor = colorScheme.primaryContainer,
+                                contentColor = colorScheme.onPrimaryContainer,
+                            )
+
                             profile.region?.takeIf { it.isNotBlank() }?.let { region ->
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                    modifier = Modifier
-                                        .clip(CircleShape)
-                                        .background(Color.Black.copy(alpha = 0.56f))
-                                        .border(0.6.dp, Color.White.copy(alpha = 0.24f), CircleShape)
-                                        .padding(horizontal = 7.dp, vertical = 2.dp),
-                                ) {
-                                    if (flag.isNotBlank()) {
-                                        Text(text = flag, fontSize = 9.5.sp)
-                                    } else {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Public,
-                                            contentDescription = null,
-                                            tint = Color.White.copy(alpha = 0.85f),
-                                            modifier = Modifier.size(10.dp),
-                                        )
-                                    }
-                                    Text(
-                                        text = region,
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                        ),
-                                        color = Color.White,
-                                        maxLines = 1,
-                                    )
-                                }
+                                MetaPill(
+                                    label = region,
+                                    containerColor = colorScheme.surfaceContainerHighest,
+                                    contentColor = colorScheme.onSurfaceVariant,
+                                    leadingContent = {
+                                        if (flag.isNotBlank()) {
+                                            Text(text = flag, fontSize = 11.sp)
+                                        } else {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Public,
+                                                contentDescription = null,
+                                                tint = colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(13.dp),
+                                            )
+                                        }
+                                    },
+                                )
                             }
 
                             profile.squad?.takeIf { it.isNotBlank() }?.let { squad ->
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                    modifier = Modifier
-                                        .weight(1f, fill = false)
-                                        .clip(CircleShape)
-                                        .background(Color.Black.copy(alpha = 0.56f))
-                                        .border(0.6.dp, Color.White.copy(alpha = 0.24f), CircleShape)
-                                        .padding(horizontal = 7.dp, vertical = 2.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Groups,
-                                        contentDescription = null,
-                                        tint = Color.White.copy(alpha = 0.85f),
-                                        modifier = Modifier.size(10.dp),
-                                    )
-                                    Text(
-                                        text = squad,
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                        ),
-                                        color = Color.White,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
+                                MetaPill(
+                                    label = squad,
+                                    containerColor = colorScheme.surfaceContainerHighest,
+                                    contentColor = colorScheme.onSurfaceVariant,
+                                    leadingContent = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Groups,
+                                            contentDescription = null,
+                                            tint = colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(13.dp),
+                                        )
+                                    },
+                                )
                             }
                         }
 
-                        // Copyable chrome ID badge
+                        // Copyable Player ID pill with full 48dp touch target
                         Box(
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
@@ -465,184 +325,186 @@ fun PlayerIdentityHeroCard(
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 modifier = Modifier
-                                    .height(23.dp)
                                     .clip(CircleShape)
-                                    .background(Color.Black.copy(alpha = 0.72f))
-                                    .border(0.85.dp, Color.White.copy(alpha = 0.42f), CircleShape)
-                                    .padding(horizontal = 9.dp),
+                                    .background(colorScheme.surfaceContainerHighest.copy(alpha = 0.85f))
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
                             ) {
                                 Text(
                                     text = "ID",
                                     style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 8.sp,
-                                        fontWeight = FontWeight.Black,
-                                        letterSpacing = 0.6.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 0.5.sp,
                                     ),
-                                    color = Color.White.copy(alpha = 0.65f),
+                                    color = colorScheme.primary,
                                 )
                                 Text(
                                     text = "${profile.id} (${profile.zone})",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontSize = 9.5.sp,
-                                        fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = FontWeight.SemiBold,
                                     ),
-                                    color = Color.White,
+                                    color = colorScheme.onSurface,
                                     maxLines = 1,
                                 )
                                 Icon(
                                     imageVector = Icons.Rounded.ContentCopy,
                                     contentDescription = stringResource(R.string.cd_copy),
-                                    tint = Color.White,
-                                    modifier = Modifier.size(10.dp),
+                                    tint = colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(13.dp),
                                 )
                             }
                         }
                     }
                 }
 
-                // Inline merged Bio quote strip (pure monochrome over raw graffiti)
+                // Optional Bio Strip
                 if (hasBio) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = colorScheme.surfaceContainerLow.copy(alpha = 0.88f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("hero_bio_inline"),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(3.dp)
+                                    .height(22.dp)
+                                    .clip(CircleShape)
+                                    .background(colorScheme.primary),
+                            )
+                            Text(
+                                text = "“${profile.bio}”",
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    fontStyle = FontStyle.Italic,
+                                ),
+                                color = colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+
+                // Clean Stats Tray
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = colorScheme.surfaceContainerLow.copy(alpha = 0.92f),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color.Black.copy(alpha = 0.56f))
-                            .border(0.65.dp, Color.White.copy(alpha = 0.26f), RoundedCornerShape(10.dp))
-                            .padding(horizontal = 9.dp, vertical = 3.5.dp)
-                            .testTag("hero_bio_inline"),
+                            .padding(vertical = 12.dp, horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .width(2.5.dp)
-                                .height(12.dp)
-                                .clip(CircleShape)
-                                .background(Color.White),
+                        IdentityCardStat(
+                            value = formatCount(profile.heroes),
+                            label = "Hero",
+                            modifier = Modifier.weight(1f),
                         )
-                        Text(
-                            text = "“${profile.bio}”",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 9.5.sp,
-                                fontStyle = FontStyle.Italic,
-                                fontWeight = FontWeight.Medium,
-                                lineHeight = 12.sp,
-                                shadow = heroTextShadow,
-                            ),
-                            color = Color.White.copy(alpha = 0.95f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                        StatDivider()
+                        IdentityCardStat(
+                            value = formatCount(profile.skinsTotal),
+                            label = "Skin",
+                            modifier = Modifier.weight(1f),
+                        )
+                        StatDivider()
+                        IdentityCardStat(
+                            value = formatCompactCount(profile.matches),
+                            label = "Match",
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
 
-                // Bottom chrome stats capsule + crisp Favorit/Share circles
+                // Action Buttons Row (accessible 48dp height)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    FilledTonalButton(
+                        onClick = onToggleFavorite,
+                        shape = CircleShape,
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = if (isFavorite) {
+                                colorScheme.primaryContainer
+                            } else {
+                                colorScheme.surfaceContainerHighest
+                            },
+                            contentColor = if (isFavorite) {
+                                colorScheme.onPrimaryContainer
+                            } else {
+                                colorScheme.onSurface
+                            },
+                        ),
                         modifier = Modifier
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color.Black.copy(alpha = 0.68f))
-                            .border(0.85.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(14.dp))
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("hero_favorite_button"),
                     ) {
-                        StackedCardStat(value = formatCount(profile.heroes), label = "HERO")
-                        Box(
-                            modifier = Modifier
-                                .width(1.dp)
-                                .height(16.dp)
-                                .background(Color.White.copy(alpha = 0.24f)),
+                        Icon(
+                            imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                            contentDescription = stringResource(R.string.cd_favorite),
+                            modifier = Modifier.size(18.dp),
                         )
-                        StackedCardStat(value = formatCount(profile.skinsTotal), label = "SKIN")
-                        Box(
-                            modifier = Modifier
-                                .width(1.dp)
-                                .height(16.dp)
-                                .background(Color.White.copy(alpha = 0.24f)),
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (isFavorite) "Difavoritkan" else "Favorit",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                            maxLines = 1,
                         )
-                        StackedCardStat(value = formatCompactCount(profile.matches), label = "MATCH")
                     }
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .clip(CircleShape)
-                                .clickable(onClick = onToggleFavorite)
-                                .testTag("hero_favorite_button"),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isFavorite) Color.White else Color.Black.copy(alpha = 0.68f))
-                                    .border(
-                                        width = 1.dp,
-                                        color = if (isFavorite) Color.White else Color.White.copy(alpha = 0.40f),
-                                        shape = CircleShape,
-                                    ),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                                    contentDescription = stringResource(R.string.cd_favorite),
-                                    tint = if (isFavorite) Color.Black else Color.White,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .clip(CircleShape)
-                                .clickable {
-                                    val summary = buildString {
-                                        appendLine("MLFinder • ${profile.nickname}")
-                                        appendLine("ID: ${profile.id} (${profile.zone})")
-                                        appendLine("Rank: ${profile.rank ?: "-"} | Tertinggi: ${profile.highestRank ?: "-"}")
-                                        appendLine("Hero: ${profile.heroes} | Skin: ${profile.skinsTotal} | Match: ${formatCount(profile.matches)}")
-                                        response.collector?.name?.takeIf { it.isNotBlank() }?.let { cName ->
-                                            appendLine("Kolektor: $cName (Lv.${response.collector.level} • ${formatCount(response.collector.points)} poin)")
-                                        }
-                                        if (!profile.squad.isNullOrBlank()) appendLine("Squad: ${profile.squad}")
-                                    }
-                                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                        putExtra(Intent.EXTRA_TEXT, summary)
-                                        type = "text/plain"
-                                    }
-                                    context.startActivity(Intent.createChooser(sendIntent, "Bagikan Profil"))
+                    FilledTonalButton(
+                        onClick = {
+                            val summary = buildString {
+                                appendLine("MLFinder • ${profile.nickname}")
+                                appendLine("ID: ${profile.id} (${profile.zone})")
+                                appendLine("Rank: ${profile.rank ?: "-"} | Tertinggi: ${profile.highestRank ?: "-"}")
+                                appendLine("Hero: ${profile.heroes} | Skin: ${profile.skinsTotal} | Match: ${formatCount(profile.matches)}")
+                                response.collector?.name?.takeIf { it.isNotBlank() }?.let { cName ->
+                                    appendLine("Kolektor: $cName (Lv.${response.collector.level} • ${formatCount(response.collector.points)} poin)")
                                 }
-                                .testTag("hero_share_button"),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.Black.copy(alpha = 0.68f))
-                                    .border(1.dp, Color.White.copy(alpha = 0.40f), CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Share,
-                                    contentDescription = stringResource(R.string.cd_share),
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp),
-                                )
+                                if (!profile.squad.isNullOrBlank()) appendLine("Squad: ${profile.squad}")
                             }
-                        }
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                putExtra(Intent.EXTRA_TEXT, summary)
+                                type = "text/plain"
+                            }
+                            context.startActivity(Intent.createChooser(sendIntent, "Bagikan Profil"))
+                        },
+                        shape = CircleShape,
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = colorScheme.secondaryContainer,
+                            contentColor = colorScheme.onSecondaryContainer,
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("hero_share_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Share,
+                            contentDescription = stringResource(R.string.cd_share),
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Bagikan",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                            maxLines = 1,
+                        )
                     }
                 }
             }
@@ -651,34 +513,65 @@ fun PlayerIdentityHeroCard(
 }
 
 @Composable
-private fun StackedCardStat(
+private fun MetaPill(
+    label: String,
+    containerColor: Color,
+    contentColor: Color,
+    leadingContent: (@Composable () -> Unit)? = null,
+) {
+    Surface(
+        shape = CircleShape,
+        color = containerColor,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
+        ) {
+            leadingContent?.invoke()
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun IdentityCardStat(
     value: String,
     label: String,
+    modifier: Modifier = Modifier,
 ) {
     Column(
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(0.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
             text = value,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 11.5.sp,
-                fontWeight = FontWeight.Black,
-                lineHeight = 13.sp,
-            ),
-            color = Color.White,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 7.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.7.sp,
-                lineHeight = 9.sp,
-            ),
-            color = Color.White.copy(alpha = 0.70f),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
         )
     }
+}
+
+@Composable
+private fun StatDivider() {
+    Box(
+        modifier = Modifier
+            .width(1.dp)
+            .height(26.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+    )
 }
