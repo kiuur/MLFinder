@@ -45,11 +45,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.MilitaryTech
 import androidx.compose.material.icons.rounded.Palette
@@ -113,6 +115,7 @@ import com.example.data.remote.PlayerProfile
 import com.example.data.remote.SkinItem
 import com.example.data.remote.StalkResponse
 import com.example.ui.StalkUiState
+import com.example.ui.components.AffinitySection
 import com.example.ui.components.AppTopBar
 import com.example.ui.components.CompactSkinViewToggle
 import com.example.ui.components.ExpressiveWavyProgress
@@ -128,6 +131,7 @@ import com.example.ui.components.SectionHeader
 import com.example.ui.components.SkinCategoryCarouselSection
 import com.example.ui.components.SkinListCategorySection
 import com.example.ui.components.expressiveCookieShape
+import com.example.ui.components.formatAccountCreatedDate
 import com.example.ui.components.formatCompactCount
 import com.example.ui.components.formatCount
 import com.example.ui.components.groupSkinsByTier
@@ -1419,6 +1423,25 @@ private fun ProfileShowcaseContent(
             if (!profile.location.isNullOrBlank()) {
                 add(Triple(Icons.Rounded.LocationOn, "Lokasi", profile.location) to false)
             }
+            val createdFormatted = formatAccountCreatedDate(profile.createdDate, profile.creationTimestamp)
+            if (!createdFormatted.isNullOrBlank()) {
+                add(Triple(Icons.Rounded.CalendarMonth, "Tanggal Dibuat", createdFormatted) to false)
+            }
+            val accountAgeLabel = profile.accountAge?.takeIf { it.isNotBlank() }
+                ?: if (profile.totalActiveDays > 0) "~${formatCount(profile.totalActiveDays)} hari aktif" else null
+            if (!accountAgeLabel.isNullOrBlank()) {
+                add(Triple(Icons.Rounded.HourglassBottom, "Umur Akun", accountAgeLabel) to false)
+            }
+            if (response.affinity == null && (!profile.affinityStatus.isNullOrBlank() || profile.affinityTotal > 0)) {
+                val affinitySummary = buildString {
+                    if (profile.affinityTotal > 0) append("${formatCount(profile.affinityTotal)} partner")
+                    if (!profile.affinityStatus.isNullOrBlank()) {
+                        if (isNotEmpty()) append(" • ")
+                        append(profile.affinityStatus)
+                    }
+                }
+                add(Triple(Icons.Rounded.Favorite, "Afinitas", affinitySummary) to false)
+            }
             val seasonVal = profile.seasonRanked?.takeIf { it.isNotBlank() }
                 ?: profile.season?.takeIf { it.isNotBlank() }
             if (seasonVal != null) {
@@ -1454,6 +1477,11 @@ private fun ProfileShowcaseContent(
                     }
                 }
             }
+        }
+
+        // Affinity section (without avatar_url / images, read-only)
+        response.affinity?.let { affinity ->
+            AffinitySection(affinity = affinity)
         }
 
         Column(

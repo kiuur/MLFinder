@@ -26,6 +26,7 @@
     <string name="loading_title">Memindai Profil…</string>
     <string name="loading_subtitle">Proses pemindaian dapat memakan waktu hingga 30 detik jika belum ter-cache.</string>
     <string name="section_identity">Identitas Pemain</string>
+    <string name="section_affinity">Afinitas</string>
     <string name="section_skin_stats">Statistik Skin</string>
     <string name="section_quick_stats">Ringkasan</string>
 
@@ -95,4 +96,23 @@
     <string name="cd_delete">Hapus riwayat</string>
     <string name="cd_close">Tutup</string>
     <string name="cd_back">Kembali</string>
+
+    <!-- Contact Mail -->
+    <string name="contact_mail_title">Contact Mail</string>
+    <string name="contact_mail_subtitle">Kirim pesan langsung ke developer MLFinder</string>
+    <string name="contact_mail_settings_desc">Wajib login Google untuk mengirim pesan &amp; melihat riwayat</string>
+    <string name="contact_mail_gate_title">Masuk untuk Contact Mail</string>
+    <string name="contact_mail_gate_desc">Kamu wajib masuk dengan akun Google terlebih dahulu sebelum mengirim pesan ke developer MLFinder.</string>
+    <string name="contact_mail_sign_in_google">Masuk dengan Google</string>
+    <string name="contact_mail_signing_in">Menghubungkan ke Google…</string>
+    <string name="contact_mail_sign_out">Keluar</string>
+    <string name="contact_mail_compose_section">Tulis Pesan</string>
+    <string name="contact_mail_subject_label">Subjek</string>
+    <string name="contact_mail_subject_hint">Contoh: Saran fitur atau laporan bug</string>
+    <string name="contact_mail_message_label">Isi Pesan</string>
+    <string name="contact_mail_message_hint">Tuliskan detail pertanyaan, saran, atau kendala kamu…</string>
+    <string name="contact_mail_send_button">Kirim Pesan</string>
+    <string name="contact_mail_sent_section">Pesan Terkirim</string>
+    <string name="contact_mail_empty_title">Belum Ada Pesan</string>
+    <string name="contact_mail_empty_desc">Pesan Contact Mail yang kamu kirim akan muncul di sini.</string>
 </resources>

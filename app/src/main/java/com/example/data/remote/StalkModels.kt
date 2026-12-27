@@ -15,9 +15,33 @@ data class StalkResponse(
     val message: String? = null,
     val profile: PlayerProfile? = null,
     val collector: CollectorInfo? = null,
+    val affinity: AffinityInfo? = null,
     val koleksi: KoleksiBreakdown? = null,
     val skins: List<SkinItem> = emptyList(),
     @Json(name = "skins_summary") val skinsSummary: SkinsSummary? = null,
+)
+
+data class AffinityInfo(
+    val total: Int = 0,
+    val status: String? = null,
+    @Json(name = "is_hidden") val isHidden: Boolean = false,
+    val showcase: AffinityShowcase? = null,
+    val partners: List<AffinityPartner> = emptyList(),
+)
+
+data class AffinityShowcase(
+    val relationship: String? = null,
+    val level: String? = null,
+    @Json(name = "raw_level") val rawLevel: Int = 0,
+)
+
+data class AffinityPartner(
+    val uid: String? = null,
+    val server: String? = null,
+    val nickname: String? = null,
+    val relationship: String? = null,
+    @Json(name = "intimacy_score") val intimacyScore: Int = 0,
+    val display: String? = null,
 )
 
 data class CollectorInfo(
@@ -59,6 +83,12 @@ data class PlayerProfile(
     @Json(name = "highest_stars") val highestStars: Int = 0,
     val heroes: Int = 0,
     @Json(name = "skins_total") val skinsTotal: Int = 0,
+    @Json(name = "creation_timestamp") val creationTimestamp: Long? = null,
+    @Json(name = "created_date") val createdDate: String? = null,
+    @Json(name = "account_age") val accountAge: String? = null,
+    @Json(name = "total_active_days") val totalActiveDays: Int = 0,
+    @Json(name = "affinity_total") val affinityTotal: Int = 0,
+    @Json(name = "affinity_status") val affinityStatus: String? = null,
     val matches: Int = 0,
     val likes: Int = 0,
     @Json(name = "battle_likes") val battleLikes: Int = 0,

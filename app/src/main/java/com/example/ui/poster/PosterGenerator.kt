@@ -30,6 +30,7 @@ import coil.request.SuccessResult
 import com.example.R
 import com.example.data.remote.SkinItem
 import com.example.data.remote.StalkResponse
+import com.example.ui.components.formatAccountCreatedDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -69,6 +70,7 @@ data class PosterOptions(
     val selectedSkinKeys: Set<String>? = null,
     val maxSkins: Int = 40,
     val showLabels: Boolean = true,
+    val showCreatedDate: Boolean = true,
 )
 
 data class PosterProgress(
@@ -124,8 +126,8 @@ object PosterGenerator {
     private const val M = 40
     private const val GM = 22
     private const val HEADER_H = 700
-    private const val BAR_Y = 726
-    private const val GRID_Y = 796
+    private const val BASE_BAR_Y = 726
+    private const val BASE_GRID_Y = 796
 
     val TIER_PRIORITY = listOf(
         "legend",
@@ -143,6 +145,13 @@ object PosterGenerator {
 
     fun skinSelectionKey(skin: SkinItem): String =
         "${skin.hero.trim()}::${skin.name.trim()}::${skin.tier.trim().lowercase(Locale.ROOT)}"
+
+    fun hasCreatedDateInfo(response: StalkResponse): Boolean {
+        val profile = response.profile ?: return false
+        return !formatAccountCreatedDate(profile.createdDate, profile.creationTimestamp).isNullOrBlank() ||
+            !profile.accountAge.isNullOrBlank() ||
+            profile.totalActiveDays > 0
+    }
 
     fun sortedSkins(response: StalkResponse): List<SkinItem> =
         response.skins.sortedWith(
@@ -435,9 +444,14 @@ object PosterGenerator {
             return GridGeom(cw, ch, rows, nameSize, heroSize, labelH, total, lineH)
         }
 
+        val renderAccountAge = options.showCreatedDate && hasCreatedDateInfo(response)
+        val accountPanelH = if (renderAccountAge) 78 else 0
+        val barY = if (renderAccountAge) HEADER_H + 18 + accountPanelH + 26 else BASE_BAR_Y
+        val gridY = if (renderAccountAge) barY + 70 else BASE_GRID_Y
+
         val cols = pickColumns(n)
         val g = geom(cols)
-        val rawH = GRID_Y + g.total + 92
+        val rawH = gridY + g.total + 92
 
         // Guard memory: keep width up to 2160px when height is reasonable, else scale cleanly
         val scale = min(1f, min(1f, 4400f / rawH.toFloat()))
@@ -472,6 +486,18 @@ object PosterGenerator {
         // 7. Right panel (Top 8 skin series with signature mountain spark-peak charts)
         drawRightPanel(canvas, response, boldTypeface, regTypeface, pal)
 
+        // 7b. Optional Account Created Date & Age strip (moved to former Affinity slot)
+        if (renderAccountAge) {
+            drawAccountAgePanel(
+                canvas = canvas,
+                response = response,
+                y0 = (HEADER_H + 18).toFloat(),
+                panelH = accountPanelH.toFloat(),
+                boldTf = boldTypeface,
+                pal = pal,
+            )
+        }
+
         // 8. Section Bar
         val barTitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = boldTypeface
@@ -494,7 +520,7 @@ object PosterGenerator {
             }
             else -> "KOLEKSI SKIN LENGKAP"
         }
-        val barEndX = drawSpaced(canvas, M.toFloat(), BAR_Y.toFloat(), barTitle, barTitlePaint, 4f)
+        val barEndX = drawSpaced(canvas, M.toFloat(), barY.toFloat(), barTitle, barTitlePaint, 4f)
         val countPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = regTypeface
             textSize = 21f
@@ -503,14 +529,14 @@ object PosterGenerator {
         canvas.drawText(
             "${skins.size} skin",
             barEndX + 20f,
-            BAR_Y + 9f + textBaselineOffset(countPaint),
+            barY + 9f + textBaselineOffset(countPaint),
             countPaint,
         )
         val thinLine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = pal.line
             strokeWidth = 1f
         }
-        canvas.drawLine(M.toFloat(), (BAR_Y + 54).toFloat(), (W - M).toFloat(), (BAR_Y + 54).toFloat(), thinLine)
+        canvas.drawLine(M.toFloat(), (barY + 54).toFloat(), (W - M).toFloat(), (barY + 54).toFloat(), thinLine)
 
         // 9. Skin card grid (centered tail row!)
         onProgress(PosterProgress("Merender ${skins.size} kartu skin…", 0.90f))
@@ -526,7 +552,7 @@ object PosterGenerator {
                 0
             }
             val bx = GM + offset + c * (g.cw + gap)
-            val by = GRID_Y + r * (g.ch + g.labelH + vgap)
+            val by = gridY + r * (g.ch + g.labelH + vgap)
 
             drawSkinCard(canvas, bx, by, g.cw, g.ch, skin.img?.let { bitmaps[it] }, pal)
             if (options.showLabels) {
@@ -1192,6 +1218,76 @@ object PosterGenerator {
                 peaks = 4,
                 pal = pal,
             )
+        }
+    }
+
+    private fun drawAccountAgePanel(
+        canvas: Canvas,
+        response: StalkResponse,
+        y0: Float,
+        panelH: Float,
+        boldTf: Typeface,
+        pal: PosterPalette,
+    ) {
+        val profile = response.profile ?: return
+        val createdFormatted = formatAccountCreatedDate(profile.createdDate, profile.creationTimestamp)
+        val ageText = profile.accountAge?.takeIf { it.isNotBlank() }
+            ?: if (profile.totalActiveDays > 0) {
+                "~${formatDots(profile.totalActiveDays)} hari aktif"
+            } else {
+                null
+            }
+        val items = buildList {
+            if (!createdFormatted.isNullOrBlank()) add("Akun dibuat: $createdFormatted")
+            if (!ageText.isNullOrBlank()) add("Umur akun: $ageText")
+        }
+        if (items.isEmpty()) return
+
+        val x0 = M.toFloat()
+        val x1 = (W - M).toFloat()
+        val pad = 18f
+        drawPanel(canvas, RectF(x0, y0, x1, y0 + panelH), 20f, pal)
+
+        val labelP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = boldTf
+            textSize = 14f
+            color = pal.dim
+        }
+        val boxFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = pal.tierCardFill }
+        val boxStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            color = pal.borderSoft
+            strokeWidth = 1f
+        }
+        val pillP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = boldTf
+            textSize = 15f
+            color = pal.chipInk
+        }
+        val dotP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = pal.accent }
+
+        val pillH = 36f
+        val rowY = y0 + (panelH - pillH) / 2f
+        val lblEnd = drawSpaced(canvas, x0 + pad, rowY + 11f, "INFO AKUN", labelP, 4f)
+
+        var tx = lblEnd + 18f
+        items.forEach { text ->
+            val maxAvail = (x1 - pad - tx).coerceAtLeast(120f)
+            val display = clipText(pillP, text, maxAvail - 36f)
+            val cw = pillP.measureText(display) + 34f
+            if (tx + cw <= x1 - pad + 2f) {
+                val rect = RectF(tx, rowY, tx + cw, rowY + pillH)
+                canvas.drawRoundRect(rect, 10f, 10f, boxFill)
+                canvas.drawRoundRect(rect, 10f, 10f, boxStroke)
+                canvas.drawCircle(tx + 14f, rowY + pillH / 2f, 4f, dotP)
+                canvas.drawText(
+                    display,
+                    tx + 26f,
+                    rowY + (pillH - pillP.textSize) / 2f - 1f + textBaselineOffset(pillP),
+                    pillP,
+                )
+                tx += cw + 12f
+            }
         }
     }
 

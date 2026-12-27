@@ -65,6 +65,7 @@ enum class SubScreen {
     NONE,
     STATS,
     SKINS,
+    CONTACT_MAIL,
 }
 
 class StalkViewModel(
@@ -137,6 +138,8 @@ class StalkViewModel(
     fun openStatsSubScreen() = coordinator.openStatsSubScreen()
 
     fun openSkinsSubScreen() = coordinator.openSkinsSubScreen()
+
+    fun openContactMailSubScreen() = coordinator.openContactMailSubScreen()
 
     fun navigateBackSubScreen() = coordinator.navigateBackSubScreen()
 

@@ -109,6 +109,10 @@ class BackgroundLookupCoordinator(
         _subScreen.value = SubScreen.SKINS
     }
 
+    fun openContactMailSubScreen() {
+        _subScreen.value = SubScreen.CONTACT_MAIL
+    }
+
     fun navigateBackSubScreen() {
         _subScreen.value = SubScreen.NONE
     }

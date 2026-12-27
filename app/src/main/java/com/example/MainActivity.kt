@@ -87,6 +87,7 @@ import com.example.ui.components.LaunchSplashOverlay
 import com.example.ui.components.NoInternetScreen
 import com.example.ui.components.SkinDetailBottomSheet
 import com.example.ui.components.StartupToastOverlay
+import com.example.ui.screens.ContactMailScreen
 import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.SearchScreen
 import com.example.ui.screens.SettingsScreen
@@ -431,6 +432,11 @@ private fun MlFinderApp(
                                 onShowToast = showToast,
                             )
 
+                            SubScreen.CONTACT_MAIL -> ContactMailScreen(
+                                onBack = viewModel::navigateBackSubScreen,
+                                onShowToast = showToast,
+                            )
+
                             SubScreen.NONE -> when (tab) {
                                 AppTab.HOME -> StalkScreen(
                                     uiState = uiState,
@@ -522,6 +528,7 @@ private fun MlFinderApp(
                                     statsSubtitle = statsSubtitle,
                                     historyCount = allHistory.size,
                                     onOpenStats = viewModel::openStatsSubScreen,
+                                    onOpenContactMail = viewModel::openContactMailSubScreen,
                                     onSetThemeMode = viewModel::setThemeMode,
                                     onSetColorPalette = viewModel::setColorPalette,
                                     onSetDynamicColor = viewModel::setDynamicColor,

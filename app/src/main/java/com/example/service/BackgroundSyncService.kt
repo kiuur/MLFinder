@@ -141,8 +141,8 @@ class BackgroundSyncService : Service() {
     }
 
     companion object {
-        const val CHANNEL_ID = "MLFinder_background_sync"
-        const val RESULT_CHANNEL_ID = "MLFinder_background_result"
+        const val CHANNEL_ID = "mlfinder_background_sync"
+        const val RESULT_CHANNEL_ID = "mlfinder_background_result"
         const val ONGOING_NOTIFICATION_ID = 4101
         const val RESULT_NOTIFICATION_ID = 4102
 

@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.HistoryToggleOff
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.RestartAlt
@@ -98,6 +99,7 @@ fun SettingsScreen(
     statsSubtitle: String,
     historyCount: Int,
     onOpenStats: () -> Unit,
+    onOpenContactMail: () -> Unit = {},
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetColorPalette: (AppColorPalette) -> Unit,
     onSetDynamicColor: (Boolean) -> Unit,
@@ -344,15 +346,27 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        SettingsActionListItem(
-                            icon = Icons.Rounded.BarChart,
-                            title = stringResource(R.string.settings_item_stats),
-                            subtitle = statsSubtitle,
-                            iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            onClick = onOpenStats,
-                            testTag = "settings_open_stats",
-                        )
+                        Column {
+                            SettingsActionListItem(
+                                icon = Icons.Rounded.BarChart,
+                                title = stringResource(R.string.settings_item_stats),
+                                subtitle = statsSubtitle,
+                                iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                onClick = onOpenStats,
+                                testTag = "settings_open_stats",
+                            )
+                            QsSegmentGap()
+                            SettingsActionListItem(
+                                icon = Icons.Rounded.Mail,
+                                title = stringResource(R.string.contact_mail_title),
+                                subtitle = stringResource(R.string.contact_mail_settings_desc),
+                                iconContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                onClick = onOpenContactMail,
+                                testTag = "settings_open_contact_mail",
+                            )
+                        }
                     }
                 }
             }

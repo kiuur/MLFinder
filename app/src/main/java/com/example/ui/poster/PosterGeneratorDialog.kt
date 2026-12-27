@@ -24,7 +24,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -121,6 +121,8 @@ fun PosterGeneratorDialog(
         if (presentFeatured.isNotEmpty()) presentFeatured else availableTiers.map { it.first }.toSet()
     }
 
+    val hasCreatedDate = remember(response) { PosterGenerator.hasCreatedDateInfo(response) }
+
     var options by remember(response) {
         mutableStateOf(
             PosterOptions(
@@ -129,6 +131,7 @@ fun PosterGeneratorDialog(
                 selectedSkinKeys = null,
                 maxSkins = 40,
                 showLabels = true,
+                showCreatedDate = true,
             ),
         )
     }
@@ -590,6 +593,17 @@ fun PosterGeneratorDialog(
                             onClick = { options = options.copy(showLabels = !options.showLabels) },
                             testTag = "poster_opt_labels",
                         )
+                        if (hasCreatedDate) {
+                            PixelPosterOptionChip(
+                                label = if (options.showCreatedDate) "Tgl Dibuat: Ya" else "Tgl Dibuat: Tidak",
+                                selected = options.showCreatedDate,
+                                enabled = !isGenerating,
+                                onClick = {
+                                    options = options.copy(showCreatedDate = !options.showCreatedDate)
+                                },
+                                testTag = "poster_opt_created_date",
+                            )
+                        }
                     }
 
                     // Export buttons: Expressive pill tonal + primary pair
@@ -862,10 +876,10 @@ private fun PosterSkinPickerDialog(
                     .weight(1f)
                     .fillMaxWidth(),
             ) {
-                items(
+                itemsIndexed(
                     items = filteredSkins,
-                    key = { skin -> PosterGenerator.skinSelectionKey(skin) + "_" + skin.img.orEmpty() },
-                ) { skin ->
+                    key = { index, skin -> "${index}_${PosterGenerator.skinSelectionKey(skin)}_${skin.img.orEmpty()}" },
+                ) { _, skin ->
                     val key = PosterGenerator.skinSelectionKey(skin)
                     val checked = key in selectedKeys
                     val cardShape = RoundedCornerShape(18.dp)

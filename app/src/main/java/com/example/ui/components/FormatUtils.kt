@@ -44,6 +44,30 @@ fun formatObtainedDate(unixSeconds: Long?): String? {
     return SimpleDateFormat("d MMM yyyy", idLocale).format(Date(millis))
 }
 
+fun formatAccountCreatedDate(createdDate: String?, creationTimestamp: Long?): String? {
+    val raw = createdDate?.trim()?.takeIf { it.isNotEmpty() }
+    if (raw != null) {
+        val parsed = runCatching {
+            SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).parse(raw)
+        }.getOrNull() ?: runCatching {
+            SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(raw)
+        }.getOrNull()
+        if (parsed != null) {
+            return SimpleDateFormat("d MMMM yyyy", idLocale).format(parsed)
+        }
+        return raw
+    }
+    if (creationTimestamp != null && creationTimestamp > 0L) {
+        val millis = if (creationTimestamp < 10_000_000_000L) {
+            creationTimestamp * 1000L
+        } else {
+            creationTimestamp
+        }
+        return SimpleDateFormat("d MMMM yyyy", idLocale).format(Date(millis))
+    }
+    return null
+}
+
 fun regionFlagEmoji(regionCode: String?): String {
     if (regionCode.isNullOrBlank() || regionCode.length != 2) return ""
     val upper = regionCode.uppercase(Locale.US)

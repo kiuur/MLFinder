@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -257,10 +257,10 @@ fun SkinCategoryCarouselSection(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            items(
+            itemsIndexed(
                 items = skins,
-                key = { "${seriesName}_${it.hero}_${it.name}_${it.code}" },
-            ) { skin ->
+                key = { index, it -> "${seriesName}_${index}_${it.hero}_${it.name}_${it.code}" },
+            ) { _, skin ->
                 WideSkinShowcaseCard(
                     skin = skin,
                     onClick = { onSkinClick(skin) },
