@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.MarkEmailRead
 import androidx.compose.material.icons.rounded.VerifiedUser
@@ -72,6 +73,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -96,6 +98,7 @@ import com.example.ui.components.pixelGroupItemShape
 import com.example.ui.viewmodel.ContactMailListState
 import com.example.ui.viewmodel.ContactMailViewModel
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
@@ -115,13 +118,17 @@ fun ContactMailScreen(
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val auth = remember { Firebase.auth }
-    var currentUser by remember { mutableStateOf<FirebaseUser?>(auth.currentUser) }
+    // Firebase auto-init via FirebaseInitProvider hanya terjadi kalau google-services.json
+    // disertakan saat build. Tanpa itu, akses Firebase.auth langsung crash.
+    val firebaseReady = remember(context) { FirebaseApp.getApps(context).isNotEmpty() }
+    val auth = remember(context) { if (firebaseReady) Firebase.auth else null }
+    var currentUser by remember { mutableStateOf<FirebaseUser?>(auth?.currentUser) }
     var isSigningIn by remember { mutableStateOf(false) }
     var authError by remember { mutableStateOf<String?>(null) }
     var attemptedSilent by remember { mutableStateOf(false) }
 
     DisposableEffect(auth) {
+        if (auth == null) return@DisposableEffect onDispose { }
         val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
             currentUser = firebaseAuth.currentUser
         }
@@ -129,8 +136,8 @@ fun ContactMailScreen(
         onDispose { auth.removeAuthStateListener(listener) }
     }
 
-    LaunchedEffect(Unit) {
-        if (!attemptedSilent && auth.currentUser == null) {
+    LaunchedEffect(firebaseReady) {
+        if (firebaseReady && !attemptedSilent && auth?.currentUser == null) {
             attemptedSilent = true
             attemptAutoSignIn(context)
         }
@@ -178,7 +185,7 @@ fun ContactMailScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                if (currentUser != null) {
+                if (firebaseReady && currentUser != null) {
                     Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.primaryContainer,
@@ -205,7 +212,9 @@ fun ContactMailScreen(
             }
 
             val user = currentUser
-            if (user == null) {
+            if (!firebaseReady) {
+                ContactMailUnavailable(bottomPadding = navBottom)
+            } else if (user == null) {
                 ContactMailLoginGate(
                     isSigningIn = isSigningIn,
                     authError = authError,
@@ -248,7 +257,7 @@ fun ContactMailScreen(
                                 val db = FirebaseFirestore.getInstance(databaseId)
                                 ContactMailViewModel(
                                     userId = user.uid,
-                                    repository = ContactMailRepository(db = db, auth = auth),
+                                    repository = ContactMailRepository(db = db, auth = auth!!),
                                 )
                             }
                         },
@@ -269,6 +278,40 @@ fun ContactMailScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ContactMailUnavailable(bottomPadding: Dp) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = bottomPadding)
+            .padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        PixelIconBadge(
+            icon = Icons.Rounded.CloudOff,
+            size = 64.dp,
+            iconSize = 32.dp,
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = "Contact Mail tidak tersedia",
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = "Build ini tidak menyertakan konfigurasi Firebase (google-services.json). " +
+                "Tambahkan file tersebut ke folder app/ lalu build ulang untuk mengaktifkan Contact Mail.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
