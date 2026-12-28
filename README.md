@@ -22,6 +22,7 @@
     <img src="https://img.shields.io/badge/Android-24%2B-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Android" />
     <img src="https://img.shields.io/badge/Kotlin-Compose-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=kotlin&logoColor=white" alt="Kotlin" />
     <img src="https://img.shields.io/badge/Material%203-Expressive-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=materialdesign&logoColor=white" alt="Material 3" />
+    <img src="https://img.shields.io/badge/Version-1.9-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Version 1.9" />
     <img src="https://img.shields.io/github/stars/kiuur/MLFinder?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Stars" />
     <img src="https://img.shields.io/github/last-commit/kiuur/MLFinder?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Last commit" />
     <a href="https://github.com/kiuur/MLFinder/actions/workflows/build-apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/kiuur/MLFinder/build-apk.yml?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=githubactions&logoColor=white" alt="Build" /></a>
@@ -217,6 +218,26 @@
 
 > [!WARNING]
 > **Sumber resmi cuma dua:** GitHub Actions artifact dan GitHub Releases dari repo ini. File APK yang di-share ulang di grup atau situs lain bukan build resmi dan tidak didukung.
+
+## 🗒️ Changelog
+
+### v1.9 — Galeri &amp; Data Lebih Akurat
+
+- **Skin art yang benar.** Potret skin sekarang dicocokkan dengan skin aslinya. Aang, Katara, Kagura (Summer Festival), Nolan (Spectral Strider), dan Granger (Cosmic Finality / Thunder Ascendant) memakai gambar yang sesuai, bukan potret hero atau splash 16:9 yang ditarik penuh.
+- **Tier &amp; seri dirapikan.** Kolaborasi Avatar: The Last Airbender masuk **Deluxe** dengan seri sendiri. Gaara ikut **Deluxe**. StarLight dan Annual Starlight tampil sebagai pill terpisah, bukan digabung.
+- **Nama skin dari client.** Placeholder seperti `Zilong Skin #14` sekarang diterjemahkan ke nama asli lewat tabel kode skin (2.123 entri), dan baris yang tetap tidak dikenal dibuang — tidak ada lagi entri tanpa nama jelas.
+- **Album profil lengkap.** Album membawa URL resolusi penuh (`_hd.jpg`), jumlah view per foto, likes, tanggal upload, dan penanda berapa slot yang dikirim server (`raw_slots`) — jadi kelihatan kalau akun cuma punya 2 foto dari 4 slot tampilan.
+
+### v1.8 — Contact Mail Tanpa Login, Toggle Tampilan &amp; Afinitas Terkelompok
+
+- Contact mail langsung dari aplikasi tanpa login.
+- Toggle tampil/sembunyi tanggal dibuat, umur akun, dan section Afinitas.
+- Afinitas dikelompokkan per kategori dengan skor intimasi dan showcase.
+
+### v1.7 — Rebrand &amp; Google Pixel Style
+
+- Nama aplikasi menjadi **MLFinder**, `applicationId` `com.kyuurzy.dev`.
+- UI dirombak ke gaya Google Pixel dengan Material 3 Expressive.
 
 ## ❓ Need Help or Have Questions?
 
