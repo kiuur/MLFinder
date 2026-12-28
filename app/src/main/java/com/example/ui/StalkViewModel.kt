@@ -15,6 +15,7 @@ import com.example.data.remote.SkinItem
 import com.example.data.remote.StalkResponse
 import com.example.data.repository.BackgroundLookupCoordinator
 import com.example.data.repository.StalkRepository
+import com.example.ui.components.AppIconStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -260,6 +261,18 @@ class StalkViewModel(
 
     fun setShowAffinitySection(enabled: Boolean) {
         viewModelScope.launch { preferences.setShowAffinitySection(enabled) }
+    }
+
+    fun setShowAlbumSection(enabled: Boolean) {
+        viewModelScope.launch { preferences.setShowAlbumSection(enabled) }
+    }
+
+    fun setShowAlbumStats(enabled: Boolean) {
+        viewModelScope.launch { preferences.setShowAlbumStats(enabled) }
+    }
+
+    fun setAppIconStyle(style: AppIconStyle) {
+        viewModelScope.launch { preferences.setAppIconStyle(style) }
     }
 
     fun snoozeStartupToasts(days: Int) {

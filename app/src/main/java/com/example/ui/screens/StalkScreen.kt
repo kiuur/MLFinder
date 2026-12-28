@@ -116,6 +116,8 @@ import com.example.data.remote.SkinItem
 import com.example.data.remote.StalkResponse
 import com.example.ui.StalkUiState
 import com.example.ui.components.AffinitySection
+import com.example.ui.components.AlbumSection
+import com.example.ui.components.AppIconStyle
 import com.example.ui.components.AppTopBar
 import com.example.ui.components.CompactSkinViewToggle
 import com.example.ui.components.ExpressiveWavyProgress
@@ -161,6 +163,9 @@ fun StalkScreen(
     skinZoomEffect: Boolean,
     showAccountAge: Boolean = true,
     showAffinitySection: Boolean = true,
+    showAlbumSection: Boolean = true,
+    showAlbumStats: Boolean = true,
+    appIconStyle: AppIconStyle = AppIconStyle.DEFAULT,
     skinViewMode: SkinViewMode,
     onSkinViewModeChange: (SkinViewMode) -> Unit,
     onUserIdChange: (String) -> Unit,
@@ -208,7 +213,7 @@ fun StalkScreen(
                         }
                     } else {
                         Image(
-                            painter = painterResource(id = R.drawable.ic_launcher_art),
+                            painter = painterResource(id = appIconStyle.previewRes),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
@@ -330,6 +335,8 @@ fun StalkScreen(
                                     skinZoomEffect = skinZoomEffect,
                                     showAccountAge = showAccountAge,
                                     showAffinitySection = showAffinitySection,
+                                    showAlbumSection = showAlbumSection,
+                                    showAlbumStats = showAlbumStats,
                                     skinViewMode = skinViewMode,
                                     onSkinViewModeChange = onSkinViewModeChange,
                                     onToggleFavorite = {
@@ -1264,6 +1271,8 @@ private fun ProfileShowcaseContent(
     skinZoomEffect: Boolean,
     showAccountAge: Boolean,
     showAffinitySection: Boolean,
+    showAlbumSection: Boolean,
+    showAlbumStats: Boolean,
     skinViewMode: SkinViewMode,
     onSkinViewModeChange: (SkinViewMode) -> Unit,
     onToggleFavorite: () -> Unit,
@@ -1658,6 +1667,18 @@ private fun ProfileShowcaseContent(
         if (showAffinitySection) {
             response.affinity?.let { affinity ->
                 AffinitySection(affinity = affinity)
+            }
+        }
+
+        // Album section (v1.9) with save-picture support
+        if (showAlbumSection) {
+            response.album?.let { album ->
+                AlbumSection(
+                    album = album,
+                    playerNickname = profile.nickname,
+                    showAlbumStats = showAlbumStats,
+                    onShowToast = onShowToast,
+                )
             }
         }
 

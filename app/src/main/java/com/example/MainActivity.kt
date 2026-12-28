@@ -453,6 +453,9 @@ private fun MlFinderApp(
                                     skinZoomEffect = settings.skinCardZoomEffect,
                                     showAccountAge = settings.showAccountAge,
                                     showAffinitySection = settings.showAffinitySection,
+                                    showAlbumSection = settings.showAlbumSection,
+                                    showAlbumStats = settings.showAlbumStats,
+                                    appIconStyle = settings.appIconStyle,
                                     skinViewMode = settings.skinViewMode,
                                     onSkinViewModeChange = viewModel::setSkinViewMode,
                                     onUserIdChange = viewModel::onUserIdChange,
@@ -541,6 +544,13 @@ private fun MlFinderApp(
                                     onSetSkinCardZoomEffect = viewModel::setSkinCardZoomEffect,
                                     onSetShowAccountAge = viewModel::setShowAccountAge,
                                     onSetShowAffinitySection = viewModel::setShowAffinitySection,
+                                    onSetShowAlbumSection = viewModel::setShowAlbumSection,
+                                    onSetShowAlbumStats = viewModel::setShowAlbumStats,
+                                    onSetAppIconStyle = { style ->
+                                        viewModel.setAppIconStyle(style)
+                                        com.example.ui.components.AppIconManager.applyAppIcon(context, style)
+                                        showToast("Ikon diubah ke ${style.label}")
+                                    },
                                     onClearImageCache = {
                                         context.imageLoader.memoryCache?.clear()
                                         context.imageLoader.diskCache?.clear()
@@ -552,6 +562,10 @@ private fun MlFinderApp(
                                     },
                                     onResetSettings = {
                                         viewModel.resetSettings()
+                                        com.example.ui.components.AppIconManager.applyAppIcon(
+                                            context,
+                                            com.example.ui.components.AppIconStyle.DEFAULT,
+                                        )
                                         showToast("Pengaturan dikembalikan ke bawaan")
                                     },
                                     onShowStartupToasts = onOpenStartupToasts,

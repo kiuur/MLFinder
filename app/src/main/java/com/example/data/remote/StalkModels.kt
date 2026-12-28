@@ -17,8 +17,70 @@ data class StalkResponse(
     val collector: CollectorInfo? = null,
     val affinity: AffinityInfo? = null,
     val koleksi: KoleksiBreakdown? = null,
+    val album: AlbumInfo? = null,
     val skins: List<SkinItem> = emptyList(),
     @Json(name = "skins_summary") val skinsSummary: SkinsSummary? = null,
+)
+
+data class AlbumInfo(
+    val summary: AlbumSummary? = null,
+    @Json(name = "slot_count") val slotCount: Int = 0,
+    val slots: List<Int> = emptyList(),
+    @Json(name = "most_popular_photo") val mostPopularPhoto: AlbumMostPopularPhoto? = null,
+    @Json(name = "latest_upload") val latestUpload: AlbumLatestUpload? = null,
+    @Json(name = "photos_available") val photosAvailable: Boolean = false,
+    @Json(name = "raw_available") val rawAvailable: Boolean = false,
+    @Json(name = "raw_slots") val rawSlots: Int = 0,
+    @Json(name = "per_photo_stats_available") val perPhotoStatsAvailable: Boolean = false,
+    @Json(name = "photos_note") val photosNote: String? = null,
+    val photos: List<AlbumPhoto> = emptyList(),
+)
+
+data class AlbumSummary(
+    val photos: Int = 0,
+    val views: Int = 0,
+    val likes: Int = 0,
+    val comments: Int = 0,
+    val engagement: Int = 0,
+    @Json(name = "average_views") val averageViews: Double? = null,
+    @Json(name = "average_likes") val averageLikes: Double? = null,
+    @Json(name = "gifts_received") val giftsReceived: Int = 0,
+    val popularity: Long = 0L,
+    @Json(name = "last_gift_id") val lastGiftId: Int? = null,
+    @Json(name = "updated_at") val updatedAt: AlbumUpdatedAt? = null,
+)
+
+data class AlbumUpdatedAt(
+    val timestamp: Long? = null,
+    val date: String? = null,
+)
+
+data class AlbumMostPopularPhoto(
+    val slot: Int? = null,
+    @Json(name = "photo_id") val photoId: String? = null,
+    val views: Int = 0,
+    val likes: Int = 0,
+    val url: String? = null,
+)
+
+data class AlbumLatestUpload(
+    val slot: Int? = null,
+    @Json(name = "upload_time") val uploadTime: String? = null,
+    @Json(name = "upload_ts") val uploadTs: Long? = null,
+)
+
+data class AlbumPhoto(
+    val slot: Int = 0,
+    @Json(name = "photo_id") val photoId: String? = null,
+    val url: String? = null,
+    @Json(name = "upload_time") val uploadTime: String? = null,
+    @Json(name = "upload_ts") val uploadTs: Long? = null,
+    @Json(name = "age_days") val ageDays: Int? = null,
+    val views: Int = 0,
+    val likes: Int = 0,
+    @Json(name = "comments_count") val commentsCount: Int = 0,
+    val engagement: Int = 0,
+    @Json(name = "engagement_rate") val engagementRate: Double? = null,
 )
 
 data class AffinityInfo(

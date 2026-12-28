@@ -26,6 +26,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -35,11 +37,14 @@ import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.HistoryToggleOff
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Mail
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.VolunteerActivism
@@ -81,6 +86,7 @@ import com.example.R
 import com.example.data.local.AppColorPalette
 import com.example.data.local.AppSettings
 import com.example.data.local.ThemeMode
+import com.example.ui.components.AppIconStyle
 import com.example.ui.components.AppTopBar
 import com.example.ui.components.PixelConfirmDialog
 import com.example.ui.components.PixelIconBadge
@@ -110,6 +116,9 @@ fun SettingsScreen(
     onSetSkinCardZoomEffect: (Boolean) -> Unit,
     onSetShowAccountAge: (Boolean) -> Unit = {},
     onSetShowAffinitySection: (Boolean) -> Unit = {},
+    onSetShowAlbumSection: (Boolean) -> Unit = {},
+    onSetShowAlbumStats: (Boolean) -> Unit = {},
+    onSetAppIconStyle: (AppIconStyle) -> Unit = {},
     onClearImageCache: () -> Unit,
     onClearAllHistory: () -> Unit,
     onResetSettings: () -> Unit,
@@ -279,6 +288,77 @@ fun SettingsScreen(
                 }
             }
 
+            // Section: Ikon Aplikasi (Custom Launcher Icon Picker)
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        PixelSectionLabel("Ikon Aplikasi")
+                        Text(
+                            text = "Geser",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(end = 4.dp),
+                        )
+                    }
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("settings_app_icon_section"),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                PixelIconBadge(
+                                    icon = Icons.Rounded.GridView,
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = "Pilih Ikon Launcher",
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                    Text(
+                                        text = "Launcher dapat berkedip sesaat saat ikon diganti",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                itemsIndexed(
+                                    items = AppIconStyle.entries,
+                                    key = { _, style -> style.name },
+                                ) { _, style ->
+                                    AppIconCircleChip(
+                                        style = style,
+                                        selected = settings.appIconStyle == style,
+                                        onClick = { onSetAppIconStyle(style) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Section: Android 16 QS-Style Quick Settings Toggle Tiles (like "07:30 AM / 12:30 PM")
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -361,6 +441,33 @@ fun SettingsScreen(
                             activeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                             onCheckedChange = onSetShowAffinitySection,
                             testTag = "switch_show_affinity",
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        QsToggleTile(
+                            title = "Galeri profil",
+                            value = "Album Foto",
+                            checked = settings.showAlbumSection,
+                            icon = Icons.Rounded.PhotoLibrary,
+                            activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            onCheckedChange = onSetShowAlbumSection,
+                            testTag = "switch_show_album",
+                            modifier = Modifier.weight(1f),
+                        )
+                        QsToggleTile(
+                            title = "Views & likes",
+                            value = "Stat Album",
+                            checked = settings.showAlbumStats,
+                            icon = Icons.Rounded.Insights,
+                            activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            onCheckedChange = onSetShowAlbumStats,
+                            testTag = "switch_show_album_stats",
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -963,4 +1070,81 @@ private fun SettingsInfoRow(
             }
         },
     )
+}
+
+@Composable
+private fun AppIconCircleChip(
+    style: AppIconStyle,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .width(74.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp)
+            .testTag("app_icon_${style.name.lowercase()}"),
+    ) {
+        Box(
+            modifier = Modifier.size(60.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(60.dp)
+                    .clip(CircleShape)
+                    .then(
+                        if (selected) {
+                            Modifier
+                                .border(2.5.dp, cs.primary, CircleShape)
+                                .padding(3.5.dp)
+                        } else {
+                            Modifier
+                                .border(1.dp, cs.outlineVariant.copy(alpha = 0.45f), CircleShape)
+                                .padding(2.dp)
+                        },
+                    ),
+            ) {
+                Image(
+                    painter = painterResource(id = style.previewRes),
+                    contentDescription = style.label,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape),
+                )
+            }
+            if (selected) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(20.dp)
+                        .clip(CircleShape)
+                        .background(cs.primary)
+                        .border(2.dp, cs.surfaceContainerLow, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = "Aktif",
+                        tint = cs.onPrimary,
+                        modifier = Modifier.size(11.dp),
+                    )
+                }
+            }
+        }
+        Text(
+            text = style.label,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            ),
+            color = if (selected) cs.primary else cs.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }

@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Groups
@@ -39,6 +40,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,6 +85,20 @@ fun PlayerIdentityHeroCard(
     val seasonText = profile.seasonRanked?.takeIf { it.isNotBlank() }
         ?: profile.season?.takeIf { it.isNotBlank() }
     val hasBio = showPlayerBio && !profile.bio.isNullOrBlank()
+    val avatarUrl = profile.avatar?.takeIf { it.isNotBlank() }
+    var showAvatarPreview by remember { mutableStateOf(false) }
+
+    if (showAvatarPreview && avatarUrl != null) {
+        SaveableImagePreviewDialog(
+            imageUrl = avatarUrl,
+            title = "Avatar ${profile.nickname}",
+            subtitle = "ID ${profile.id} (${profile.zone})",
+            filePrefix = "avatar_${profile.nickname}_${profile.id}",
+            shareText = "Avatar ${profile.nickname} (${profile.id} - ${profile.zone})\n$avatarUrl",
+            onDismiss = { showAvatarPreview = false },
+            onShowToast = onShowToast,
+        )
+    }
 
     Surface(
         shape = cardShape,
@@ -221,6 +240,15 @@ fun PlayerIdentityHeroCard(
                                     color = cs.primary.copy(alpha = 0.4f),
                                     shape = RoundedCornerShape(24.dp),
                                 )
+                                .then(
+                                    if (avatarUrl != null) {
+                                        Modifier
+                                            .clickable { showAvatarPreview = true }
+                                            .testTag("hero_avatar_preview_button")
+                                    } else {
+                                        Modifier
+                                    },
+                                )
                                 .padding(3.dp),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -230,6 +258,25 @@ fun PlayerIdentityHeroCard(
                                 modifier = Modifier.size(74.dp),
                                 cornerRadiusDp = 20,
                             )
+                        }
+                        if (avatarUrl != null) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = 3.dp, y = (-3).dp)
+                                    .size(22.dp)
+                                    .clip(CircleShape)
+                                    .background(cs.primary)
+                                    .border(1.5.dp, cs.surfaceContainerHigh, CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Download,
+                                    contentDescription = "Simpan avatar",
+                                    tint = cs.onPrimary,
+                                    modifier = Modifier.size(12.dp),
+                                )
+                            }
                         }
                         if (profile.verified) {
                             Box(

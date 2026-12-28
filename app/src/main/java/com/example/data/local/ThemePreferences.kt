@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.ui.components.AppIconStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -34,6 +35,9 @@ data class AppSettings(
     val skinCardZoomEffect: Boolean = true,
     val showAccountAge: Boolean = true,
     val showAffinitySection: Boolean = true,
+    val showAlbumSection: Boolean = true,
+    val showAlbumStats: Boolean = true,
+    val appIconStyle: AppIconStyle = AppIconStyle.DEFAULT,
     val skinViewMode: SkinViewMode = SkinViewMode.CAROUSEL,
     val recentSearchQueries: List<String> = emptyList(),
     val toastSnoozeUntilMillis: Long = 0L,
@@ -50,6 +54,9 @@ class ThemePreferences(private val context: Context) {
         val SKIN_ZOOM_EFFECT = booleanPreferencesKey("skin_zoom_effect")
         val SHOW_ACCOUNT_AGE = booleanPreferencesKey("show_account_age")
         val SHOW_AFFINITY_SECTION = booleanPreferencesKey("show_affinity_section")
+        val SHOW_ALBUM_SECTION = booleanPreferencesKey("show_album_section")
+        val SHOW_ALBUM_STATS = booleanPreferencesKey("show_album_stats")
+        val APP_ICON_STYLE = stringPreferencesKey("app_icon_style")
         val SKIN_VIEW_MODE = stringPreferencesKey("skin_view_mode")
         val RECENT_SEARCH_QUERIES = stringPreferencesKey("recent_search_queries")
         val TOAST_SNOOZE_UNTIL = longPreferencesKey("toast_snooze_until")
@@ -65,6 +72,9 @@ class ThemePreferences(private val context: Context) {
         val skinMode = prefs[Keys.SKIN_VIEW_MODE]?.let { name ->
             SkinViewMode.entries.firstOrNull { it.name == name }
         } ?: SkinViewMode.CAROUSEL
+        val iconStyle = prefs[Keys.APP_ICON_STYLE]?.let { name ->
+            AppIconStyle.entries.firstOrNull { it.name == name }
+        } ?: AppIconStyle.DEFAULT
         AppSettings(
             themeMode = mode,
             colorPalette = palette,
@@ -75,6 +85,9 @@ class ThemePreferences(private val context: Context) {
             skinCardZoomEffect = prefs[Keys.SKIN_ZOOM_EFFECT] ?: true,
             showAccountAge = prefs[Keys.SHOW_ACCOUNT_AGE] ?: true,
             showAffinitySection = prefs[Keys.SHOW_AFFINITY_SECTION] ?: true,
+            showAlbumSection = prefs[Keys.SHOW_ALBUM_SECTION] ?: true,
+            showAlbumStats = prefs[Keys.SHOW_ALBUM_STATS] ?: true,
+            appIconStyle = iconStyle,
             skinViewMode = skinMode,
             recentSearchQueries = prefs[Keys.RECENT_SEARCH_QUERIES]
                 ?.split("\n")
@@ -122,6 +135,18 @@ class ThemePreferences(private val context: Context) {
 
     suspend fun setShowAffinitySection(enabled: Boolean) {
         context.settingsDataStore.edit { it[Keys.SHOW_AFFINITY_SECTION] = enabled }
+    }
+
+    suspend fun setShowAlbumSection(enabled: Boolean) {
+        context.settingsDataStore.edit { it[Keys.SHOW_ALBUM_SECTION] = enabled }
+    }
+
+    suspend fun setShowAlbumStats(enabled: Boolean) {
+        context.settingsDataStore.edit { it[Keys.SHOW_ALBUM_STATS] = enabled }
+    }
+
+    suspend fun setAppIconStyle(style: AppIconStyle) {
+        context.settingsDataStore.edit { it[Keys.APP_ICON_STYLE] = style.name }
     }
 
     suspend fun setSkinViewMode(mode: SkinViewMode) {
