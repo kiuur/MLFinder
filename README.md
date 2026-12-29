@@ -22,7 +22,7 @@
     <img src="https://img.shields.io/badge/Android-24%2B-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Android" />
     <img src="https://img.shields.io/badge/Kotlin-Compose-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=kotlin&logoColor=white" alt="Kotlin" />
     <img src="https://img.shields.io/badge/Material%203-Expressive-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=materialdesign&logoColor=white" alt="Material 3" />
-    <img src="https://img.shields.io/badge/Version-1.9-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Version 1.9" />
+    <img src="https://img.shields.io/badge/Version-2.1-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Version 2.1" />
     <img src="https://img.shields.io/github/stars/kiuur/MLFinder?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Stars" />
     <img src="https://img.shields.io/github/last-commit/kiuur/MLFinder?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Last commit" />
     <a href="https://github.com/kiuur/MLFinder/actions/workflows/build-apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/kiuur/MLFinder/build-apk.yml?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=githubactions&logoColor=white" alt="Build" /></a>
@@ -220,6 +220,16 @@
 > **Sumber resmi cuma dua:** GitHub Actions artifact dan GitHub Releases dari repo ini. File APK yang di-share ulang di grup atau situs lain bukan build resmi dan tidak didukung.
 
 ## 🗒️ Changelog
+
+### v2.1 — Bersih-Bersih Repo
+
+- **Firebase dibuang.** Semua dependency Firebase, plugin `google-services`, `google-services.json`, `firestore.rules`, `firestore.test.js`, `firebase.json`, `firebase-blueprint.json`, dan `firebase_applet_config.xml` dihapus. Contact mail sudah lama jalan lewat `mailto:`, jadi tidak ada fitur yang hilang.
+- **Aset AI Studio dibersihkan.** Folder `public/assets/aistudio` (gambar mentah, screenshot, file `.py` sisa generator) dan `metadata.json` dibuang dari repo — tidak dipakai aplikasi.
+- **Build lebih ringan.** APK tidak lagi menyertakan runtime Firebase maupun plugin Google Services, jadi proses build lebih cepat dan ukuran file lebih kecil.
+
+### v2.0 — Tema & UI Baru
+
+- Launcher themes dan komponen UI diperbarui.
 
 ### v1.9 — Galeri &amp; Data Lebih Akurat
 
