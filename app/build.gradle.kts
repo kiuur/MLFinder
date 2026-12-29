@@ -15,8 +15,8 @@ android {
     applicationId = "com.kyuurzy.dev"
     minSdk = 24
     targetSdk = 37
-    versionCode = 9
-    versionName = "1.9"
+    versionCode = 11
+    versionName = "2.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

@@ -214,46 +214,27 @@ fun AlbumSection(
             )
         }
 
-        // Photos carousel or fallback note
+        // Photos list (vertical scroll) or fallback note
         val validPhotos = remember(album.photos) { album.photos.filter { !it.url.isNullOrBlank() } }
         if (validPhotos.isNotEmpty()) {
-            if (validPhotos.size == 1) {
-                val photo = validPhotos.first()
-                val key = photo.photoId ?: "slot_${photo.slot}"
-                AlbumPhotoCard(
-                    photo = photo,
-                    isMostPopular = album.mostPopularPhoto?.slot == photo.slot,
-                    showStats = showAlbumStats,
-                    isSaving = savingKey == key,
-                    onPreviewClick = { previewPhoto = photo },
-                    onSaveClick = { triggerSave(photo) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                )
-            } else {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("album_photos_row"),
-                ) {
-                    items(
-                        items = validPhotos,
-                        key = { it.photoId ?: "slot_${it.slot}" },
-                    ) { photo ->
-                        val key = photo.photoId ?: "slot_${photo.slot}"
-                        AlbumPhotoCard(
-                            photo = photo,
-                            isMostPopular = album.mostPopularPhoto?.slot == photo.slot,
-                            showStats = showAlbumStats,
-                            isSaving = savingKey == key,
-                            onPreviewClick = { previewPhoto = photo },
-                            onSaveClick = { triggerSave(photo) },
-                            modifier = Modifier.width(236.dp),
-                        )
-                    }
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .testTag("album_photos_column"),
+            ) {
+                validPhotos.forEach { photo ->
+                    val key = photo.photoId ?: "slot_${photo.slot}"
+                    AlbumPhotoCard(
+                        photo = photo,
+                        isMostPopular = album.mostPopularPhoto?.slot == photo.slot,
+                        showStats = showAlbumStats,
+                        isSaving = savingKey == key,
+                        onPreviewClick = { previewPhoto = photo },
+                        onSaveClick = { triggerSave(photo) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         } else {

@@ -42,7 +42,7 @@ suspend fun saveImageUrlToGallery(
         val rawResult = runCatching {
             val req = Request.Builder()
                 .url(cleanUrl)
-                .header("User-Agent", "MLFinder-Android/1.9")
+                .header("User-Agent", "MLFinder-Android/2.0")
                 .build()
             NetworkModule.imageOkHttpClient.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")

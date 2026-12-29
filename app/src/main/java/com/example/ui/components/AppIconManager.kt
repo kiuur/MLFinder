@@ -18,23 +18,23 @@ enum class AppIconStyle(
         aliasClassName = "com.example.LauncherDefault",
         previewRes = R.drawable.ic_launcher_art,
     ),
-    CAT(
-        label = "Kucing PS5",
+    SPIDER(
+        label = "Spider",
         subtitle = "Kustom 1",
-        aliasClassName = "com.example.LauncherCat",
-        previewRes = R.drawable.ic_custom_cat,
+        aliasClassName = "com.example.LauncherSpider",
+        previewRes = R.drawable.ic_custom_spider,
     ),
-    ANIME(
-        label = "Anime Dark",
+    NOIR(
+        label = "Noir",
         subtitle = "Kustom 2",
-        aliasClassName = "com.example.LauncherAnime",
-        previewRes = R.drawable.ic_custom_anime,
+        aliasClassName = "com.example.LauncherNoir",
+        previewRes = R.drawable.ic_custom_noir,
     ),
-    RED(
-        label = "Merah",
+    SKETCH(
+        label = "Sketch",
         subtitle = "Kustom 3",
-        aliasClassName = "com.example.LauncherRed",
-        previewRes = R.drawable.ic_custom_red,
+        aliasClassName = "com.example.LauncherSketch",
+        previewRes = R.drawable.ic_custom_sketch,
     ),
     SLAYER(
         label = "Slayer",
@@ -42,29 +42,17 @@ enum class AppIconStyle(
         aliasClassName = "com.example.LauncherSlayer",
         previewRes = R.drawable.ic_custom_slayer,
     ),
-    SPIDER(
-        label = "Spider",
-        subtitle = "Kustom 5",
-        aliasClassName = "com.example.LauncherSpider",
-        previewRes = R.drawable.ic_custom_spider,
-    ),
     FLAG(
         label = "Tricolor",
-        subtitle = "Kustom 6",
+        subtitle = "Kustom 5",
         aliasClassName = "com.example.LauncherFlag",
         previewRes = R.drawable.ic_custom_flag,
     ),
-    MANGA(
-        label = "Manga",
-        subtitle = "Kustom 7",
-        aliasClassName = "com.example.LauncherManga",
-        previewRes = R.drawable.ic_custom_manga,
-    ),
-    NOIR(
-        label = "Noir",
-        subtitle = "Kustom 8",
-        aliasClassName = "com.example.LauncherNoir",
-        previewRes = R.drawable.ic_custom_noir,
+    MONO(
+        label = "Mono",
+        subtitle = "Kustom 6",
+        aliasClassName = "com.example.LauncherMono",
+        previewRes = R.drawable.ic_custom_mono,
     ),
 }
 

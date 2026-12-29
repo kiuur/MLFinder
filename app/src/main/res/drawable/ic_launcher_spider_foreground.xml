@@ -3,6 +3,6 @@
     <item
         android:width="108dp"
         android:height="108dp"
-        android:drawable="@drawable/ic_launcher_spider_adaptive"
+        android:drawable="@drawable/ic_custom_spider"
         android:gravity="center" />
 </layer-list>
