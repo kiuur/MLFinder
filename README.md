@@ -22,7 +22,7 @@
     <img src="https://img.shields.io/badge/Android-24%2B-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Android" />
     <img src="https://img.shields.io/badge/Kotlin-Compose-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=kotlin&logoColor=white" alt="Kotlin" />
     <img src="https://img.shields.io/badge/Material%203-Expressive-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=materialdesign&logoColor=white" alt="Material 3" />
-    <img src="https://img.shields.io/badge/Version-2.1-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Version 2.1" />
+    <img src="https://img.shields.io/badge/Version-2.2-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Version 2.2" />
     <img src="https://img.shields.io/github/stars/kiuur/MLFinder?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Stars" />
     <img src="https://img.shields.io/github/last-commit/kiuur/MLFinder?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Last commit" />
     <a href="https://github.com/kiuur/MLFinder/actions/workflows/build-apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/kiuur/MLFinder/build-apk.yml?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=githubactions&logoColor=white" alt="Build" /></a>
@@ -90,6 +90,8 @@
           <li>Level serta poin koleksi</li>
           <li>Tanggal dibuat akun dan umur akun</li>
           <li>Afinitas: partner dikelompokkan per kategori (Pasangan, Saudara, Sahabat, Orang Kepercayaan) plus status, skor intimasi, dan showcase</li>
+          <li>Riwayat Match: win rate, W/L, mode, hero, KDA, medali, durasi, dan perubahan rank</li>
+          <li>Detail match: skor tim, MVP, roster kedua tim, item build, damage/gold share, kill participation, dan salin Battle ID</li>
         </ul>
       </div>
     </td>
@@ -127,7 +129,7 @@
           <li>Simpan / bagikan dalam format PNG (kualitas penuh) atau JPG (ukuran ringan)</li>
           <li>Teks footer poster bisa diganti sendiri (default <code>Powered By MLFinder</code>)</li>
           <li>Total skin di poster bisa dibatasi lewat dropdown</li>
-          <li>List Waifu di beranda</li>
+          <li>List Galeri di beranda bisa dikustomisasi (tambah, ganti, ubah judul, hapus, reset)</li>
         </ul>
       </div>
     </td>
@@ -139,8 +141,9 @@
         <ul>
           <li>Riwayat pencarian tersimpan otomatis (Room, offline)</li>
           <li>Favorit tersimpan lokal</li>
+          <li>Foto List Galeri kustom disimpan di internal app, aman dari clear cache</li>
           <li>Bersihkan cache gambar kapan saja</li>
-          <li>Hapus seluruh riwayat dan reset pengaturan</li>
+          <li>Hapus seluruh riwayat dan reset pengaturan (termasuk List Galeri)</li>
         </ul>
       </div>
     </td>
@@ -175,9 +178,9 @@
         <h3>Tampilan Sesuai Selera</h3>
         <ul>
           <li>Toggle tampilkan/sembunyikan tanggal dibuat &amp; umur akun</li>
-          <li>Toggle tampilkan/sembunyikan section Afinitas</li>
+          <li>Toggle tampilkan/sembunyikan section Afinitas dan Riwayat Match</li>
           <li>Pengaturan tersimpan permanen di perangkat</li>
-          <li>Default keduanya aktif</li>
+          <li>Default semua toggle aktif</li>
         </ul>
       </div>
     </td>
@@ -223,6 +226,14 @@
 > **Sumber resmi cuma dua:** GitHub Actions artifact dan GitHub Releases dari repo ini. File APK yang di-share ulang di grup atau situs lain bukan build resmi dan tidak didukung.
 
 ## 🗒️ Changelog
+
+### v2.2 — Riwayat Match & List Galeri Kustom
+
+- **Riwayat Match di profil.** Section baru menampilkan status privasi pertandingan, total match terakhir, win rate, jumlah W/L, serta daftar match berisi mode, hero, KDA, medali, durasi, hasil, dan perubahan rank. Toggle tampil/sembunyi ada di Settings.
+- **Detail match lengkap.** Tap salah satu match untuk membuka bottom sheet: banner hasil, skor tim (kill, gold, damage, turret), MVP spotlight, statistik kamu, roster Tim Kamu/Tim Lawan yang bisa diganti, item build tiap pemain, damage/gold share, kill participation, plus salin Battle ID ke clipboard.
+- **List Galeri bisa dikelola sendiri.** Di Settings → List Galeri kamu bisa menambah foto dari perangkat (dengan judul opsional), mengganti foto, mengubah judul, menghapus item, dan reset ke gambar bawaan. Foto disimpan di internal app dengan kompresi maksimal 1080 px (JPEG 88), jadi tidak ikut hilang saat cache dibersihkan.
+- **Pencarian lebih tahan server sibuk.** Request pencarian sekarang dicoba ulang hingga 3 kali untuk HTTP 5xx, respons kosong, timeout, dan gangguan koneksi. Pesan "server sibuk" / "terlalu banyak permintaan" tidak lagi dianggap pemain tidak ditemukan; HTTP 502 juga tidak lagi berujung "pemain tidak ditemukan".
+- **Lain-lain.** User-Agent naik ke `MLFinder-Android/2.2`; `versionCode` 13 · `versionName` 2.2. Reset pengaturan sekarang ikut membersihkan foto List Galeri kustom.
 
 ### v2.1 — Poster PNG/JPG, Ikon Menyeluruh & List Waifu
 
