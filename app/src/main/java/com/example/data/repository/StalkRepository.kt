@@ -52,76 +52,98 @@ class StalkRepository(
 
         for ((index, candidate) in candidates.withIndex()) {
             val isFallback = index > 0
-            try {
-                val response = apiService.searchPlayers(
-                    query = candidate,
-                    limit = cappedLimit,
-                )
-                val bodyString = response.body()?.string()
-                    ?: response.errorBody()?.string()
-                    ?: ""
-
-                if (!response.isSuccessful) {
-                    val parsedErr = try {
-                        if (bodyString.isNotBlank()) searchAdapter.fromJson(bodyString) else null
-                    } catch (_: Exception) {
-                        null
-                    }
-                    lastError = parsedErr?.message
-                        ?: parsedErr?.error
-                        ?: "Pencarian gagal (HTTP ${response.code()})."
-                    continue
-                }
-
-                if (bodyString.isBlank()) {
-                    lastError = "Respon pencarian kosong."
-                    continue
-                }
-
-                val parsed = searchAdapter.fromJson(bodyString)
-                if (parsed == null) {
-                    lastError = "Format hasil pencarian tidak dapat dibaca."
-                    continue
-                }
-
-                if (!parsed.ok) {
-                    val serverMsg = parsed.message ?: parsed.error ?: ""
-                    if (isPlayerNotFoundMessage(serverMsg)) {
-                        sawEmptySuccess = true
-                    } else {
-                        lastError = serverMsg.ifBlank { "Gagal mencari pemain." }
-                    }
-                    continue
-                }
-
-                if (parsed.results.isNotEmpty()) {
-                    val rankedResults = if (isFallback) {
-                        parsed.results.sortedByDescending { item ->
-                            val nick = item.nickname
-                            when {
-                                nick.equals(cleanQuery, ignoreCase = true) -> 3
-                                nick.contains(cleanQuery, ignoreCase = true) -> 2
-                                nick.contains(candidate, ignoreCase = true) -> 1
-                                else -> 0
-                            }
-                        }
-                    } else {
-                        parsed.results
-                    }
-                    return@withContext SearchResult.Success(
-                        payload = parsed.copy(results = rankedResults),
-                        fallbackFrom = if (isFallback) cleanQuery else null,
-                        fallbackUsed = if (isFallback) candidate else null,
+            var attempt = 0
+            while (attempt < 3) {
+                attempt++
+                val canRetry = attempt < 3
+                try {
+                    val response = apiService.searchPlayers(
+                        query = candidate,
+                        limit = cappedLimit,
                     )
-                }
+                    val bodyString = response.body()?.string()
+                        ?: response.errorBody()?.string()
+                        ?: ""
 
-                sawEmptySuccess = true
-            } catch (_: SocketTimeoutException) {
-                lastError = "Koneksi pencarian habis waktu (timeout). Silakan coba lagi."
-            } catch (_: IOException) {
-                return@withContext SearchResult.Error("Tidak dapat terhubung ke server pencarian. Periksa internet kamu.")
-            } catch (e: Exception) {
-                lastError = "Kesalahan pencarian: ${e.localizedMessage ?: "Tidak diketahui"}"
+                    if (!response.isSuccessful) {
+                        val parsedErr = try {
+                            if (bodyString.isNotBlank()) searchAdapter.fromJson(bodyString) else null
+                        } catch (_: Exception) {
+                            null
+                        }
+                        lastError = if (response.code() >= 500) {
+                            "Server pencarian sedang sibuk (HTTP ${response.code()}). Coba lagi sebentar."
+                        } else {
+                            parsedErr?.message
+                                ?: parsedErr?.error
+                                ?: "Pencarian gagal (HTTP ${response.code()})."
+                        }
+                        if (response.code() >= 500 && canRetry) continue
+                        break
+                    }
+
+                    if (bodyString.isBlank()) {
+                        lastError = "Respon pencarian kosong."
+                        if (canRetry) continue
+                        break
+                    }
+
+                    val parsed = searchAdapter.fromJson(bodyString)
+                    if (parsed == null) {
+                        lastError = "Format hasil pencarian tidak dapat dibaca."
+                        break
+                    }
+
+                    if (!parsed.ok) {
+                        val serverMsg = parsed.message ?: parsed.error ?: ""
+                        if (isTransientSearchError(serverMsg)) {
+                            lastError = "Server pencarian sedang sibuk. Coba lagi sebentar."
+                            if (canRetry) continue
+                            break
+                        }
+                        if (isPlayerNotFoundMessage(serverMsg)) {
+                            sawEmptySuccess = true
+                        } else {
+                            lastError = serverMsg.ifBlank { "Gagal mencari pemain." }
+                        }
+                        break
+                    }
+
+                    if (parsed.results.isNotEmpty()) {
+                        val rankedResults = if (isFallback) {
+                            parsed.results.sortedByDescending { item ->
+                                val nick = item.nickname
+                                when {
+                                    nick.equals(cleanQuery, ignoreCase = true) -> 3
+                                    nick.contains(cleanQuery, ignoreCase = true) -> 2
+                                    nick.contains(candidate, ignoreCase = true) -> 1
+                                    else -> 0
+                                }
+                            }
+                        } else {
+                            parsed.results
+                        }
+                        return@withContext SearchResult.Success(
+                            payload = parsed.copy(results = rankedResults),
+                            fallbackFrom = if (isFallback) cleanQuery else null,
+                            fallbackUsed = if (isFallback) candidate else null,
+                        )
+                    }
+
+                    sawEmptySuccess = true
+                    break
+                } catch (_: SocketTimeoutException) {
+                    lastError = "Koneksi pencarian habis waktu (timeout). Silakan coba lagi."
+                    if (canRetry) continue
+                    break
+                } catch (_: IOException) {
+                    lastError = "Tidak dapat terhubung ke server pencarian. Periksa internet kamu."
+                    if (canRetry) continue
+                    break
+                } catch (e: Exception) {
+                    lastError = "Kesalahan pencarian: ${e.localizedMessage ?: "Tidak diketahui"}"
+                    break
+                }
             }
         }
 
@@ -140,13 +162,19 @@ class StalkRepository(
         SearchResult.Error(lastError ?: "Terjadi kesalahan saat mencari pemain.")
     }
 
-    private fun isPlayerNotFoundMessage(message: String): Boolean {
+    private fun isTransientSearchError(message: String): Boolean {
         val m = message.lowercase()
         return m.contains("tidak ada balasan dari server game") ||
+            m.contains("server sibuk") ||
+            m.contains("terlalu banyak permintaan")
+    }
+
+    private fun isPlayerNotFoundMessage(message: String): Boolean {
+        val m = message.lowercase()
+        return m.contains("pemain tidak ditemukan") ||
             m.contains("not found") ||
             m.contains("tidak ditemukan") ||
-            m.contains("no results") ||
-            m.contains("kosong")
+            m.contains("no results")
     }
 
     private fun buildSearchCandidates(rawQuery: String): List<String> {
