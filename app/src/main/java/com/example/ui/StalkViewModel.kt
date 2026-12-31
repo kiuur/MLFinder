@@ -271,6 +271,18 @@ class StalkViewModel(
         viewModelScope.launch { preferences.setShowAlbumStats(enabled) }
     }
 
+    fun setShowMatchHistory(enabled: Boolean) {
+        viewModelScope.launch { preferences.setShowMatchHistory(enabled) }
+    }
+
+    fun setGalleryItemsJson(json: String) {
+        viewModelScope.launch { preferences.setGalleryItemsJson(json) }
+    }
+
+    fun resetGalleryItems() {
+        viewModelScope.launch { preferences.resetGalleryItems() }
+    }
+
     fun setAppIconStyle(style: AppIconStyle) {
         viewModelScope.launch { preferences.setAppIconStyle(style) }
     }

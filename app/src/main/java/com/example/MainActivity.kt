@@ -462,6 +462,8 @@ private fun MlFinderApp(
                                     showAffinitySection = settings.showAffinitySection,
                                     showAlbumSection = settings.showAlbumSection,
                                     showAlbumStats = settings.showAlbumStats,
+                                    showMatchHistory = settings.showMatchHistory,
+                                    galleryItemsJson = settings.galleryItemsJson,
                                     appIconStyle = settings.appIconStyle,
                                     skinViewMode = settings.skinViewMode,
                                     onSkinViewModeChange = viewModel::setSkinViewMode,
@@ -553,6 +555,12 @@ private fun MlFinderApp(
                                     onSetShowAffinitySection = viewModel::setShowAffinitySection,
                                     onSetShowAlbumSection = viewModel::setShowAlbumSection,
                                     onSetShowAlbumStats = viewModel::setShowAlbumStats,
+                                    onSetShowMatchHistory = viewModel::setShowMatchHistory,
+                                    onUpdateGalleryItemsJson = viewModel::setGalleryItemsJson,
+                                    onResetGalleryItems = {
+                                        viewModel.resetGalleryItems()
+                                        com.example.ui.components.clearAllCustomGalleryFiles(context)
+                                    },
                                     onSetAppIconStyle = { style ->
                                         viewModel.setAppIconStyle(style)
                                         com.example.ui.components.AppIconManager.applyAppIcon(context, style)
@@ -573,6 +581,7 @@ private fun MlFinderApp(
                                     },
                                     onResetSettings = {
                                         viewModel.resetSettings()
+                                        com.example.ui.components.clearAllCustomGalleryFiles(context)
                                         com.example.ui.components.AppIconManager.applyAppIcon(
                                             context,
                                             com.example.ui.components.AppIconStyle.DEFAULT,
@@ -587,6 +596,7 @@ private fun MlFinderApp(
                                         showToast("Pengaturan dikembalikan ke bawaan")
                                     },
                                     onShowStartupToasts = onOpenStartupToasts,
+                                    onShowToast = showToast,
                                 )
                             }
                         }

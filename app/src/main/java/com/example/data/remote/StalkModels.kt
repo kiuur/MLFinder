@@ -18,6 +18,7 @@ data class StalkResponse(
     val affinity: AffinityInfo? = null,
     val koleksi: KoleksiBreakdown? = null,
     val album: AlbumInfo? = null,
+    @Json(name = "match_history") val matchHistory: MatchHistoryInfo? = null,
     val skins: List<SkinItem> = emptyList(),
     @Json(name = "skins_summary") val skinsSummary: SkinsSummary? = null,
 )
@@ -247,3 +248,124 @@ class SeriesEntryAdapter {
         writer.endArray()
     }
 }
+
+data class MatchHistoryInfo(
+    @Json(name = "is_hidden") val isHidden: Boolean = false,
+    @Json(name = "privacy_status") val privacyStatus: String? = null,
+    @Json(name = "result_note") val resultNote: String? = null,
+    @Json(name = "recent_battle_ids") val recentBattleIds: List<String> = emptyList(),
+    val summary: List<MatchSummaryItem> = emptyList(),
+    val details: List<MatchDetailItem> = emptyList(),
+)
+
+data class MatchRankChange(
+    val old: Int? = null,
+    val new: Int? = null,
+    val diff: Int? = null,
+)
+
+data class MatchSummaryItem(
+    val number: Int = 0,
+    @Json(name = "battle_id") val battleId: String? = null,
+    val mode: String? = null,
+    @Json(name = "match_time") val matchTime: String? = null,
+    val duration: String? = null,
+    val result: String? = null,
+    @Json(name = "is_win") val isWin: Boolean = false,
+    val hero: String? = null,
+    val kda: String? = null,
+    val medal: String? = null,
+    @Json(name = "rank_change") val rankChange: MatchRankChange? = null,
+)
+
+data class MatchDetailItem(
+    val success: Boolean = false,
+    @Json(name = "battle_id") val battleId: String? = null,
+    @Json(name = "server_id") val serverId: Long? = null,
+    val mode: String? = null,
+    @Json(name = "battle_type") val battleType: Int? = null,
+    @Json(name = "match_time") val matchTime: String? = null,
+    val timestamp: Long? = null,
+    val duration: String? = null,
+    @Json(name = "duration_seconds") val durationSeconds: Int? = null,
+    val result: MatchDetailResult? = null,
+    @Json(name = "rank_change") val rankChange: MatchRankChange? = null,
+    val self: MatchPlayerDetail? = null,
+    val team1: List<MatchPlayerDetail> = emptyList(),
+    val team2: List<MatchPlayerDetail> = emptyList(),
+)
+
+data class MatchDetailResult(
+    val outcome: String? = null,
+    @Json(name = "is_win") val isWin: Boolean = false,
+    @Json(name = "winner_camp") val winnerCamp: Int? = null,
+    @Json(name = "your_camp") val yourCamp: Int? = null,
+    val mvp: MatchPlayerBrief? = null,
+    @Json(name = "your_stats") val yourStats: MatchPlayerBrief? = null,
+    @Json(name = "team_score") val teamScore: MatchTeamScore? = null,
+)
+
+data class MatchPlayerBrief(
+    val nickname: String? = null,
+    val hero: String? = null,
+    @Json(name = "battle_spell") val battleSpell: String? = null,
+    val medal: String? = null,
+    val kda: String? = null,
+    @Json(name = "kda_ratio") val kdaRatio: Double? = null,
+    @Json(name = "gold_formatted") val goldFormatted: String? = null,
+    @Json(name = "damage_formatted") val damageFormatted: String? = null,
+)
+
+data class MatchTeamScore(
+    val camp1: MatchCampScore? = null,
+    val camp2: MatchCampScore? = null,
+)
+
+data class MatchCampScore(
+    val camp: Int = 0,
+    val kills: Int = 0,
+    val deaths: Int = 0,
+    val gold: Long = 0L,
+    @Json(name = "gold_formatted") val goldFormatted: String? = null,
+    val damage: Long = 0L,
+    @Json(name = "damage_formatted") val damageFormatted: String? = null,
+    @Json(name = "damage_taken") val damageTaken: Long = 0L,
+    @Json(name = "damage_taken_formatted") val damageTakenFormatted: String? = null,
+    @Json(name = "tower_damage") val towerDamage: Long = 0L,
+    @Json(name = "is_win") val isWin: Boolean = false,
+)
+
+data class MatchPlayerDetail(
+    val nickname: String? = null,
+    @Json(name = "account_id") val accountId: Long? = null,
+    @Json(name = "server_id") val serverId: Long? = null,
+    val hero: String? = null,
+    @Json(name = "hero_id") val heroId: Int? = null,
+    val level: Int = 0,
+    val medal: String? = null,
+    @Json(name = "is_mvp") val isMvp: Boolean = false,
+    @Json(name = "battle_spell") val battleSpell: String? = null,
+    val kda: MatchKda? = null,
+    val gold: Long = 0L,
+    @Json(name = "gold_formatted") val goldFormatted: String? = null,
+    val damage: Long = 0L,
+    @Json(name = "damage_formatted") val damageFormatted: String? = null,
+    @Json(name = "damage_taken") val damageTaken: Long = 0L,
+    @Json(name = "damage_taken_formatted") val damageTakenFormatted: String? = null,
+    @Json(name = "tower_damage") val towerDamage: Long = 0L,
+    val items: List<String> = emptyList(),
+    @Json(name = "is_self") val isSelf: Boolean = false,
+    @Json(name = "is_win") val isWin: Boolean = false,
+    @Json(name = "damage_share") val damageShare: Double = 0.0,
+    @Json(name = "gold_share") val goldShare: Double = 0.0,
+    @Json(name = "kill_participation") val killParticipation: Double = 0.0,
+)
+
+data class MatchKda(
+    val kills: Int = 0,
+    val deaths: Int = 0,
+    val assists: Int = 0,
+    val text: String? = null,
+    val ratio: Double? = null,
+)
+

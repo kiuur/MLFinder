@@ -1,6 +1,10 @@
 package com.example.ui.screens
 
+import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,9 +15,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,6 +35,7 @@ import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -35,7 +43,9 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.HistoryToggleOff
@@ -47,32 +57,42 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.VolunteerActivism
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -88,6 +108,7 @@ import com.example.data.local.AppSettings
 import com.example.data.local.ThemeMode
 import com.example.ui.components.AppIconStyle
 import com.example.ui.components.AppTopBar
+import com.example.ui.components.GalleryItemEntry
 import com.example.ui.components.PixelConfirmDialog
 import com.example.ui.components.PixelIconBadge
 import com.example.ui.components.PixelSectionLabel
@@ -95,9 +116,18 @@ import com.example.ui.components.QsConnectedButtonGroup
 import com.example.ui.components.QsGroupOption
 import com.example.ui.components.QsSegmentGap
 import com.example.ui.components.QsToggleTile
+import com.example.ui.components.copyImageToInternalGallery
+import com.example.ui.components.decodeGalleryEntries
+import com.example.ui.components.deleteCustomGalleryFile
+import com.example.ui.components.encodeGalleryEntries
 import com.example.ui.components.expressiveCookieShape
+import com.example.ui.components.resolveGalleryAlignment
+import com.example.ui.components.resolveGalleryDrawable
 import com.example.ui.theme.MonoLabelStyle
 import com.example.ui.theme.paletteSwatchColor
+import kotlinx.coroutines.launch
+import java.io.File
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,11 +148,15 @@ fun SettingsScreen(
     onSetShowAffinitySection: (Boolean) -> Unit = {},
     onSetShowAlbumSection: (Boolean) -> Unit = {},
     onSetShowAlbumStats: (Boolean) -> Unit = {},
+    onSetShowMatchHistory: (Boolean) -> Unit = {},
+    onUpdateGalleryItemsJson: (String) -> Unit = {},
+    onResetGalleryItems: () -> Unit = {},
     onSetAppIconStyle: (AppIconStyle) -> Unit = {},
     onClearImageCache: () -> Unit,
     onClearAllHistory: () -> Unit,
     onResetSettings: () -> Unit,
     onShowStartupToasts: () -> Unit = {},
+    onShowToast: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val supportsDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -359,6 +393,16 @@ fun SettingsScreen(
                 }
             }
 
+            // Section: List Galeri (Custom Home Gallery Images)
+            item {
+                CustomGallerySettingsSection(
+                    galleryItemsJson = settings.galleryItemsJson,
+                    onUpdateGalleryItemsJson = onUpdateGalleryItemsJson,
+                    onResetGalleryItems = onResetGalleryItems,
+                    onShowToast = onShowToast,
+                )
+            }
+
             // Section: Android 16 QS-Style Quick Settings Toggle Tiles (like "07:30 AM / 12:30 PM")
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -469,6 +513,22 @@ fun SettingsScreen(
                             onCheckedChange = onSetShowAlbumStats,
                             testTag = "switch_show_album_stats",
                             modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        QsToggleTile(
+                            title = "Riwayat & detail",
+                            value = "Match History",
+                            checked = settings.showMatchHistory,
+                            icon = Icons.Rounded.SportsEsports,
+                            activeContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            onCheckedChange = onSetShowMatchHistory,
+                            testTag = "switch_show_match_history",
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
@@ -1148,3 +1208,401 @@ private fun AppIconCircleChip(
         )
     }
 }
+
+@Composable
+private fun CustomGallerySettingsSection(
+    galleryItemsJson: String,
+    onUpdateGalleryItemsJson: (String) -> Unit,
+    onResetGalleryItems: () -> Unit,
+    onShowToast: (String) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val galleryItems = remember(galleryItemsJson) { decodeGalleryEntries(galleryItemsJson) }
+    val isCustomized = galleryItemsJson.isNotBlank()
+
+    var pendingAddUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingAddTitle by remember { mutableStateOf("") }
+    var editingItem by remember { mutableStateOf<GalleryItemEntry?>(null) }
+    var editingTitle by remember { mutableStateOf("") }
+    var replaceTargetId by remember { mutableStateOf<String?>(null) }
+    var showResetGalleryConfirm by remember { mutableStateOf(false) }
+
+    val addPhotoLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri != null) {
+            pendingAddUri = uri
+            pendingAddTitle = ""
+        }
+    }
+
+    val replacePhotoLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        val targetId = replaceTargetId
+        replaceTargetId = null
+        if (uri != null && targetId != null) {
+            scope.launch {
+                val res = copyImageToInternalGallery(context, uri)
+                res.onSuccess { savedPath ->
+                    val oldItem = galleryItems.firstOrNull { it.id == targetId }
+                    val updated = galleryItems.map { item ->
+                        if (item.id == targetId) {
+                            item.copy(localPath = savedPath, drawableKey = null)
+                        } else {
+                            item
+                        }
+                    }
+                    onUpdateGalleryItemsJson(encodeGalleryEntries(updated))
+                    deleteCustomGalleryFile(context, oldItem?.localPath)
+                    onShowToast("Foto galeri berhasil diganti")
+                }.onFailure {
+                    onShowToast("Gagal mengganti foto: ${it.message ?: "kesalahan"}")
+                }
+            }
+        }
+    }
+
+    pendingAddUri?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { pendingAddUri = null },
+            title = { Text("Tambah ke List Galeri") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Beri judul singkat untuk gambar ini (opsional).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = pendingAddTitle,
+                        onValueChange = { pendingAddTitle = it },
+                        singleLine = true,
+                        label = { Text("Judul gambar") },
+                        placeholder = { Text("Misal: Favorit #1") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("gallery_add_title_input"),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val chosenUri = uri
+                        val chosenTitle = pendingAddTitle.trim().ifBlank { "Galeri ${galleryItems.size + 1}" }
+                        pendingAddUri = null
+                        scope.launch {
+                            val res = copyImageToInternalGallery(context, chosenUri)
+                            res.onSuccess { savedPath ->
+                                val newEntry = GalleryItemEntry(
+                                    id = "custom_${UUID.randomUUID()}",
+                                    title = chosenTitle,
+                                    localPath = savedPath,
+                                )
+                                val updated = listOf(newEntry) + galleryItems
+                                onUpdateGalleryItemsJson(encodeGalleryEntries(updated))
+                                onShowToast("\"$chosenTitle\" ditambahkan ke List Galeri")
+                            }.onFailure {
+                                onShowToast("Gagal menambah foto: ${it.message ?: "kesalahan"}")
+                            }
+                        }
+                    },
+                    modifier = Modifier.testTag("gallery_add_confirm_btn"),
+                ) {
+                    Text("Simpan")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingAddUri = null }) {
+                    Text("Batal")
+                }
+            },
+        )
+    }
+
+    editingItem?.let { item ->
+        AlertDialog(
+            onDismissRequest = { editingItem = null },
+            title = { Text("Kelola Foto Galeri") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = editingTitle,
+                        onValueChange = { editingTitle = it },
+                        singleLine = true,
+                        label = { Text("Judul") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("gallery_edit_title_input"),
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                replaceTargetId = item.id
+                                editingItem = null
+                                replacePhotoLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                )
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("gallery_replace_photo_btn"),
+                        ) {
+                            Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Ganti", maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                editingItem = null
+                                val updated = galleryItems.filterNot { it.id == item.id }
+                                onUpdateGalleryItemsJson(encodeGalleryEntries(updated))
+                                deleteCustomGalleryFile(context, item.localPath)
+                                onShowToast("\"${item.title}\" dihapus dari List Galeri")
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("gallery_delete_item_btn"),
+                        ) {
+                            Icon(
+                                Icons.Rounded.Delete,
+                                contentDescription = null,
+                                tint = cs.error,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Hapus", color = cs.error, maxLines = 1)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val cleanTitle = editingTitle.trim().ifBlank { item.title }
+                        editingItem = null
+                        val updated = galleryItems.map { entry ->
+                            if (entry.id == item.id) entry.copy(title = cleanTitle) else entry
+                        }
+                        onUpdateGalleryItemsJson(encodeGalleryEntries(updated))
+                        onShowToast("Judul diperbarui")
+                    },
+                    modifier = Modifier.testTag("gallery_edit_save_btn"),
+                ) {
+                    Text("Simpan")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingItem = null }) {
+                    Text("Tutup")
+                }
+            },
+        )
+    }
+
+    if (showResetGalleryConfirm) {
+        PixelConfirmDialog(
+            title = "Reset List Galeri?",
+            message = "Foto kustom akan dihapus dan List Galeri dikembalikan ke gambar bawaan.",
+            confirmLabel = "Reset",
+            dismissLabel = stringResource(R.string.btn_cancel),
+            icon = Icons.Rounded.RestartAlt,
+            destructive = false,
+            onConfirm = {
+                showResetGalleryConfirm = false
+                onResetGalleryItems()
+                onShowToast("List Galeri dikembalikan ke bawaan")
+            },
+            onDismiss = { showResetGalleryConfirm = false },
+        )
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            PixelSectionLabel("List Galeri")
+            Text(
+                text = "${galleryItems.size} foto",
+                style = MaterialTheme.typography.labelMedium,
+                color = cs.onSurfaceVariant,
+                modifier = Modifier.padding(end = 4.dp),
+            )
+        }
+
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = cs.surfaceContainerLow,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("settings_gallery_section"),
+        ) {
+            Column(
+                modifier = Modifier.padding(vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    PixelIconBadge(
+                        icon = Icons.Rounded.PhotoLibrary,
+                        containerColor = cs.secondaryContainer,
+                        contentColor = cs.onSecondaryContainer,
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Custom Foto Home",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = "Tap foto untuk ganti, ubah judul, atau hapus",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                if (galleryItems.isNotEmpty()) {
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        itemsIndexed(
+                            items = galleryItems,
+                            key = { _, item -> item.id },
+                        ) { _, item ->
+                            val drawableRes = resolveGalleryDrawable(item.drawableKey)
+                            val align = resolveGalleryAlignment(item.drawableKey)
+                            Box(
+                                modifier = Modifier
+                                    .width(96.dp)
+                                    .aspectRatio(0.76f)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(cs.surfaceContainerHigh)
+                                    .border(1.dp, cs.outlineVariant.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                                    .clickable {
+                                        editingItem = item
+                                        editingTitle = item.title
+                                    }
+                                    .testTag("settings_gallery_item_${item.id}"),
+                            ) {
+                                if (!item.localPath.isNullOrBlank()) {
+                                    AsyncImage(
+                                        model = File(item.localPath),
+                                        contentDescription = item.title,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                } else if (drawableRes != null) {
+                                    Image(
+                                        painter = painterResource(id = drawableRes),
+                                        contentDescription = item.title,
+                                        contentScale = ContentScale.Crop,
+                                        alignment = align,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            Brush.verticalGradient(
+                                                colorStops = arrayOf(
+                                                    0.5f to Color.Transparent,
+                                                    1.0f to Color.Black.copy(alpha = 0.78f),
+                                                ),
+                                            ),
+                                        ),
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(6.dp)
+                                        .size(22.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.Black.copy(alpha = 0.55f)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Edit,
+                                        contentDescription = "Edit ${item.title}",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(12.dp),
+                                    )
+                                }
+                                Text(
+                                    text = item.title,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Text(
+                        text = "List Galeri kosong. Tambahkan foto dari perangkatmu atau reset ke bawaan.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilledTonalButton(
+                        onClick = {
+                            addPhotoLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                            )
+                        },
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("settings_gallery_add_btn"),
+                    ) {
+                        Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Tambah Foto", maxLines = 1)
+                    }
+                    if (isCustomized) {
+                        OutlinedButton(
+                            onClick = { showResetGalleryConfirm = true },
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_gallery_reset_btn"),
+                        ) {
+                            Icon(Icons.Rounded.RestartAlt, contentDescription = "Reset List Galeri", modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Reset", maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

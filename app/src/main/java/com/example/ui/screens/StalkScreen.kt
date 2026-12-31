@@ -110,6 +110,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.local.SkinViewMode
 import com.example.data.local.StalkHistoryEntity
@@ -123,6 +124,7 @@ import com.example.ui.components.AppIconStyle
 import com.example.ui.components.AppTopBar
 import com.example.ui.components.CompactSkinViewToggle
 import com.example.ui.components.ExpressiveWavyProgress
+import com.example.ui.components.MatchHistorySection
 import com.example.ui.components.PixelBentoStatTile
 import com.example.ui.components.PixelIconBadge
 import com.example.ui.components.PixelProgressTrack
@@ -133,6 +135,10 @@ import com.example.ui.components.QsMetricBlock
 import com.example.ui.components.QsSegmentGap
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.SkinCategoryCarouselSection
+import com.example.ui.components.decodeGalleryEntries
+import com.example.ui.components.resolveGalleryAlignment
+import com.example.ui.components.resolveGalleryDrawable
+import java.io.File
 import com.example.ui.components.SkinListCategorySection
 import com.example.ui.components.expressiveCookieShape
 import com.example.ui.components.formatAccountCreatedDate
@@ -167,6 +173,8 @@ fun StalkScreen(
     showAffinitySection: Boolean = true,
     showAlbumSection: Boolean = true,
     showAlbumStats: Boolean = true,
+    showMatchHistory: Boolean = true,
+    galleryItemsJson: String = "",
     appIconStyle: AppIconStyle = AppIconStyle.DEFAULT,
     skinViewMode: SkinViewMode,
     onSkinViewModeChange: (SkinViewMode) -> Unit,
@@ -286,6 +294,7 @@ fun StalkScreen(
                                 inputError = inputError,
                                 recentHistory = recentHistory,
                                 recentSearchQueries = recentSearchQueries,
+                                galleryItemsJson = galleryItemsJson,
                                 onGoToSearch = onGoToSearch,
                                 onSearchQueryChipClick = onSearchQueryChipClick,
                                 onRemoveSearchQuery = onRemoveSearchQuery,
@@ -353,6 +362,7 @@ fun StalkScreen(
                                     showAffinitySection = showAffinitySection,
                                     showAlbumSection = showAlbumSection,
                                     showAlbumStats = showAlbumStats,
+                                    showMatchHistory = showMatchHistory,
                                     skinViewMode = skinViewMode,
                                     onSkinViewModeChange = onSkinViewModeChange,
                                     onToggleFavorite = {
@@ -383,6 +393,7 @@ private fun HomeWelcomeSection(
     inputError: String?,
     recentHistory: List<StalkHistoryEntity>,
     recentSearchQueries: List<String>,
+    galleryItemsJson: String,
     onGoToSearch: () -> Unit,
     onSearchQueryChipClick: (String) -> Unit,
     onRemoveSearchQuery: (String) -> Unit,
@@ -689,7 +700,8 @@ private fun HomeWelcomeSection(
             )
         }
 
-        // Editorial Poster Gallery
+        // Editorial Poster Gallery (List Galeri — customizable in Settings)
+        val galleryEntries = remember(galleryItemsJson) { decodeGalleryEntries(galleryItemsJson) }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier
@@ -699,62 +711,64 @@ private fun HomeWelcomeSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "List Waifu",
+                    text = "List Galeri",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
-                    text = "Geser",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (galleryEntries.size > 1) {
+                    Text(
+                        text = "Geser",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
-            val posters = remember {
-                listOf(
-                    Triple(R.drawable.img_gallery_alisa_mikhailovna, "Alisa Mikhailovna", Alignment.TopCenter),
-                    Triple(R.drawable.img_gallery_elaina, "Elaina", Alignment.TopCenter),
-                    Triple(R.drawable.img_gallery_vestia_zeta, "Vestia Zeta", Alignment.TopCenter),
-                    Triple(R.drawable.img_gallery_ryo_yamada, "Ryo Yamada", Alignment.TopCenter),
-                    Triple(R.drawable.img_gallery_kaoruko_waguri, "Kaoruko Waguri", Alignment.Center),
-                    Triple(R.drawable.img_gallery_hu_tao, "Hu Tao", Alignment.TopCenter),
-                    Triple(R.drawable.img_gallery_nico, "Nico", Alignment.TopCenter),
-                    Triple(R.drawable.img_home_slide_reze, "Reze", BiasAlignment(0f, -0.20f)),
-                )
-            }
-            val startIndex = remember(posters.size) {
-                val mid = Int.MAX_VALUE / 2
-                mid - (mid % posters.size)
-            }
-            val galleryState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
-            val gallerySnap = rememberSnapFlingBehavior(lazyListState = galleryState)
-
-            LazyRow(
-                state = galleryState,
-                flingBehavior = gallerySnap,
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("home_poster_gallery"),
-            ) {
-                items(count = Int.MAX_VALUE, key = { it }) { virtualIndex ->
-                    val (resId, title, align) = posters[virtualIndex % posters.size]
+            if (galleryEntries.isEmpty()) {
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .testTag("home_gallery_empty"),
+                ) {
+                    Text(
+                        text = "List Galeri masih kosong. Tambahkan foto kustom lewat menu Settings.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+            } else if (galleryEntries.size == 1) {
+                val entry = galleryEntries.first()
+                val resId = resolveGalleryDrawable(entry.drawableKey)
+                val align = resolveGalleryAlignment(entry.drawableKey)
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                     Card(
                         shape = MaterialTheme.shapes.large,
                         modifier = Modifier
                             .width(136.dp)
                             .aspectRatio(0.76f)
-                            .testTag("home_poster_${title.lowercase().replace(' ', '_')}"),
+                            .testTag("home_poster_${entry.title.lowercase().replace(' ', '_')}"),
                     ) {
                         Box(modifier = Modifier.fillMaxSize()) {
-                            Image(
-                                painter = painterResource(id = resId),
-                                contentDescription = title,
-                                contentScale = ContentScale.Crop,
-                                alignment = align,
-                                modifier = Modifier.fillMaxSize(),
-                            )
+                            if (!entry.localPath.isNullOrBlank()) {
+                                AsyncImage(
+                                    model = File(entry.localPath),
+                                    contentDescription = entry.title,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            } else if (resId != null) {
+                                Image(
+                                    painter = painterResource(id = resId),
+                                    contentDescription = entry.title,
+                                    contentScale = ContentScale.Crop,
+                                    alignment = align,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -768,7 +782,7 @@ private fun HomeWelcomeSection(
                                     ),
                             )
                             Text(
-                                text = title,
+                                text = entry.title,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = Color.White,
                                 maxLines = 1,
@@ -777,6 +791,77 @@ private fun HomeWelcomeSection(
                                     .align(Alignment.BottomStart)
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                             )
+                        }
+                    }
+                }
+            } else {
+                val startIndex = remember(galleryEntries.size) {
+                    val mid = Int.MAX_VALUE / 2
+                    mid - (mid % galleryEntries.size)
+                }
+                val galleryState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
+                val gallerySnap = rememberSnapFlingBehavior(lazyListState = galleryState)
+
+                LazyRow(
+                    state = galleryState,
+                    flingBehavior = gallerySnap,
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("home_poster_gallery"),
+                ) {
+                    items(count = Int.MAX_VALUE, key = { it }) { virtualIndex ->
+                        val entry = galleryEntries[virtualIndex % galleryEntries.size]
+                        val resId = resolveGalleryDrawable(entry.drawableKey)
+                        val align = resolveGalleryAlignment(entry.drawableKey)
+                        Card(
+                            shape = MaterialTheme.shapes.large,
+                            modifier = Modifier
+                                .width(136.dp)
+                                .aspectRatio(0.76f)
+                                .testTag("home_poster_${entry.title.lowercase().replace(' ', '_')}"),
+                        ) {
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                if (!entry.localPath.isNullOrBlank()) {
+                                    AsyncImage(
+                                        model = File(entry.localPath),
+                                        contentDescription = entry.title,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                } else if (resId != null) {
+                                    Image(
+                                        painter = painterResource(id = resId),
+                                        contentDescription = entry.title,
+                                        contentScale = ContentScale.Crop,
+                                        alignment = align,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            Brush.verticalGradient(
+                                                colorStops = arrayOf(
+                                                    0.55f to Color.Transparent,
+                                                    1.0f to Color.Black.copy(alpha = 0.80f),
+                                                ),
+                                            ),
+                                        ),
+                                )
+                                Text(
+                                    text = entry.title,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                )
+                            }
                         }
                     }
                 }
@@ -1294,6 +1379,7 @@ private fun ProfileShowcaseContent(
     showAffinitySection: Boolean,
     showAlbumSection: Boolean,
     showAlbumStats: Boolean,
+    showMatchHistory: Boolean,
     skinViewMode: SkinViewMode,
     onSkinViewModeChange: (SkinViewMode) -> Unit,
     onToggleFavorite: () -> Unit,
@@ -1698,6 +1784,17 @@ private fun ProfileShowcaseContent(
                     album = album,
                     playerNickname = profile.nickname,
                     showAlbumStats = showAlbumStats,
+                    onShowToast = onShowToast,
+                )
+            }
+        }
+
+        // Match History & Match Detail section
+        if (showMatchHistory) {
+            response.matchHistory?.let { matchHistory ->
+                MatchHistorySection(
+                    matchHistory = matchHistory,
+                    playerNickname = profile.nickname,
                     onShowToast = onShowToast,
                 )
             }

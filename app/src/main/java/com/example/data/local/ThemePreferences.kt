@@ -37,6 +37,8 @@ data class AppSettings(
     val showAffinitySection: Boolean = true,
     val showAlbumSection: Boolean = true,
     val showAlbumStats: Boolean = true,
+    val showMatchHistory: Boolean = true,
+    val galleryItemsJson: String = "",
     val appIconStyle: AppIconStyle = AppIconStyle.DEFAULT,
     val skinViewMode: SkinViewMode = SkinViewMode.CAROUSEL,
     val recentSearchQueries: List<String> = emptyList(),
@@ -56,6 +58,8 @@ class ThemePreferences(private val context: Context) {
         val SHOW_AFFINITY_SECTION = booleanPreferencesKey("show_affinity_section")
         val SHOW_ALBUM_SECTION = booleanPreferencesKey("show_album_section")
         val SHOW_ALBUM_STATS = booleanPreferencesKey("show_album_stats")
+        val SHOW_MATCH_HISTORY = booleanPreferencesKey("show_match_history")
+        val GALLERY_ITEMS_JSON = stringPreferencesKey("gallery_items_json")
         val APP_ICON_STYLE = stringPreferencesKey("app_icon_style")
         val SKIN_VIEW_MODE = stringPreferencesKey("skin_view_mode")
         val RECENT_SEARCH_QUERIES = stringPreferencesKey("recent_search_queries")
@@ -87,6 +91,8 @@ class ThemePreferences(private val context: Context) {
             showAffinitySection = prefs[Keys.SHOW_AFFINITY_SECTION] ?: true,
             showAlbumSection = prefs[Keys.SHOW_ALBUM_SECTION] ?: true,
             showAlbumStats = prefs[Keys.SHOW_ALBUM_STATS] ?: true,
+            showMatchHistory = prefs[Keys.SHOW_MATCH_HISTORY] ?: true,
+            galleryItemsJson = prefs[Keys.GALLERY_ITEMS_JSON] ?: "",
             appIconStyle = iconStyle,
             skinViewMode = skinMode,
             recentSearchQueries = prefs[Keys.RECENT_SEARCH_QUERIES]
@@ -143,6 +149,18 @@ class ThemePreferences(private val context: Context) {
 
     suspend fun setShowAlbumStats(enabled: Boolean) {
         context.settingsDataStore.edit { it[Keys.SHOW_ALBUM_STATS] = enabled }
+    }
+
+    suspend fun setShowMatchHistory(enabled: Boolean) {
+        context.settingsDataStore.edit { it[Keys.SHOW_MATCH_HISTORY] = enabled }
+    }
+
+    suspend fun setGalleryItemsJson(json: String) {
+        context.settingsDataStore.edit { it[Keys.GALLERY_ITEMS_JSON] = json }
+    }
+
+    suspend fun resetGalleryItems() {
+        context.settingsDataStore.edit { it.remove(Keys.GALLERY_ITEMS_JSON) }
     }
 
     suspend fun setAppIconStyle(style: AppIconStyle) {
