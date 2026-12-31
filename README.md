@@ -22,7 +22,7 @@
     <img src="https://img.shields.io/badge/Android-24%2B-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Android" />
     <img src="https://img.shields.io/badge/Kotlin-Compose-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=kotlin&logoColor=white" alt="Kotlin" />
     <img src="https://img.shields.io/badge/Material%203-Expressive-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=materialdesign&logoColor=white" alt="Material 3" />
-    <img src="https://img.shields.io/badge/Version-2.0-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Version 2.0" />
+    <img src="https://img.shields.io/badge/Version-2.1-6366f1?style=for-the-badge&labelColor=1e1e2e&logo=android&logoColor=white" alt="Version 2.1" />
     <img src="https://img.shields.io/github/stars/kiuur/MLFinder?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Stars" />
     <img src="https://img.shields.io/github/last-commit/kiuur/MLFinder?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=github" alt="Last commit" />
     <a href="https://github.com/kiuur/MLFinder/actions/workflows/build-apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/kiuur/MLFinder/build-apk.yml?style=for-the-badge&color=6366f1&labelColor=1e1e2e&logo=githubactions&logoColor=white" alt="Build" /></a>
@@ -124,8 +124,10 @@
         <ul>
           <li>Generate poster koleksi skin langsung dari hp</li>
           <li>Gaya Pixel Expressive, kartu bisa dipilih</li>
-          <li>Hasil poster siap dibagikan</li>
-          <li>Galeri poster di beranda</li>
+          <li>Simpan / bagikan dalam format PNG (kualitas penuh) atau JPG (ukuran ringan)</li>
+          <li>Teks footer poster bisa diganti sendiri (default <code>Powered By MLFinder</code>)</li>
+          <li>Total skin di poster bisa dibatasi lewat dropdown</li>
+          <li>List Waifu di beranda</li>
         </ul>
       </div>
     </td>
@@ -147,6 +149,7 @@
         <h3>Tampilan &amp; Preferensi</h3>
         <ul>
           <li>Material 3 Expressive dengan MotionScheme</li>
+          <li>7 gaya ikon aplikasi (Bawaan, Spider, Noir, Sketch, Slayer, Tricolor, Mono) — aktif di launcher, Recents, dan notifikasi</li>
           <li>Palet warna bisa diganti</li>
           <li>Bio di hasil cari bisa dinyalakan/dimatikan</li>
           <li>Efek zoom kartu skin</li>
@@ -221,6 +224,14 @@
 
 ## 🗒️ Changelog
 
+### v2.1 — Poster PNG/JPG, Ikon Menyeluruh & List Waifu
+
+- **Poster: format PNG/JPG & footer kustom.** Simpan atau bagikan poster sekarang bisa pilih **PNG** (kualitas penuh) atau **JPG** (ukuran ringan, kualitas 92). Teks footer `Powered By ...` bisa diganti sendiri (default `MLFinder`, maks 28 karakter, ada tombol reset). Pemilih Total Skin dan Format dirapikan pakai dropdown.
+- **Ikon aplikasi ikut ke mana-mana.** Ikon yang dipilih sekarang juga dipakai di kartu Recents (task description), ikon kecil/besar notifikasi, dan warna aksen notifikasi — sebelumnya cuma di launcher. Ganti ikon langsung memperbarui notifikasi yang sedang jalan.
+- **List Waifu di beranda.** Section "Galeri Poster" diganti jadi **List Waifu** dengan tambahan gambar Alisa Mikhailovna, Elaina, dan Vestia Zeta.
+- **Animasi lebih hemat.** Loop zoom hero, spinner radar, dan progress wave digambar ulang tanpa alokasi per frame (`Path` & `Stroke` di-reuse); progress wave sedikit lebih cepat.
+- **Lain-lain.** User-Agent naik ke `MLFinder-Android/2.1`; `versionCode` 12 · `versionName` 2.1. Credits: "S" → **cileca** (my bini), gambar credit diperbarui.
+
 ### v2.0 — Tema Baru & Bersih-Bersih Repo
 
 - **Tema launcher & komponen UI baru.** Warna, ikon adaptif, dan beberapa komponen tampilan diperbarui.
@@ -285,7 +296,7 @@ Workflow [`build-apk.yml`](.github/workflows/build-apk.yml) otomatis jalan tiap 
   </thead>
   <tbody>
     <tr><td><a href="https://github.com/kiuur">kyuurzy</a></td><td>Developer</td></tr>
-    <tr><td><b>S</b></td><td>my bini</td></tr>
+    <tr><td><b>cileca</b></td><td>my bini</td></tr>
     <tr><td><a href="https://github.com/sanzydev">sanzy</a></td><td>Contributor</td></tr>
     <tr><td><a href="https://github.com/Daff404">Daff404</a></td><td>Contributor</td></tr>
     <tr><td><a href="https://caliphcloud.web.id/">CaliphCloud</a></td><td>Cloud</td></tr>
