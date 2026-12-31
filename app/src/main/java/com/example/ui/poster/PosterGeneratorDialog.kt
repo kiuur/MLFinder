@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,16 +30,22 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -70,8 +78,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -134,11 +144,15 @@ fun PosterGeneratorDialog(
                 showLabels = true,
                 showCreatedDate = defaultShowCreatedDate,
                 showPlayerId = true,
+                format = PosterFormat.PNG,
+                footerBrand = PosterOptions.DEFAULT_FOOTER_BRAND,
             ),
         )
     }
     var showSkinPicker by remember { mutableStateOf(false) }
     var showAllTags by remember { mutableStateOf(false) }
+    var footerDraft by remember(response) { mutableStateOf(PosterOptions.DEFAULT_FOOTER_BRAND) }
+    val focusManager = LocalFocusManager.current
     var renderTrigger by remember { mutableIntStateOf(0) }
     var isGenerating by remember { mutableStateOf(true) }
     var isSaving by remember { mutableStateOf(false) }
@@ -159,7 +173,18 @@ fun PosterGeneratorDialog(
     var offsetX by remember { mutableFloatStateOf(0f) }
     var offsetY by remember { mutableFloatStateOf(0f) }
 
-    LaunchedEffect(options, renderTrigger) {
+    LaunchedEffect(
+        options.theme,
+        options.selectedTiers,
+        options.selectedSeries,
+        options.selectedSkinKeys,
+        options.maxSkins,
+        options.showLabels,
+        options.showCreatedDate,
+        options.showPlayerId,
+        options.footerBrand,
+        renderTrigger,
+    ) {
         isGenerating = true
         errorMsg = null
         zoom = 1f
@@ -211,7 +236,8 @@ fun PosterGeneratorDialog(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
                 .statusBarsPadding()
-                .navigationBarsPadding(),
+                .navigationBarsPadding()
+                .imePadding(),
         ) {
             // Google Pixel / M3 Expressive Top Bar
             Row(
@@ -243,7 +269,7 @@ fun PosterGeneratorDialog(
                             maxLines = 1,
                         )
                         Text(
-                            text = "$nickname • ${options.theme.label}",
+                            text = "$nickname • ${options.theme.label} • ${options.format.label}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -419,8 +445,9 @@ fun PosterGeneratorDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
                         .padding(horizontal = 12.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     // Row 1: Poster theme selector with spring-gliding tonal pill indicator
                     PosterPixelFilterRail(
@@ -568,7 +595,66 @@ fun PosterGeneratorDialog(
                         }
                     }
 
-                    // Row 3: Limit & label options with shape-morphing GoPix pills
+                    // Row 3: Clean checkable dropdown selects (Total Skin & Format)
+                    val limitOptions = remember {
+                        listOf(
+                            24 to "24 Skin",
+                            40 to "40 Skin",
+                            64 to "64 Skin",
+                            0 to "Tanpa Batas",
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (options.selectedSkinKeys == null) {
+                            val selectedLimitLabel = limitOptions
+                                .firstOrNull { it.first == options.maxSkins }
+                                ?.second ?: "${options.maxSkins} Skin"
+                            PosterCheckSelectField(
+                                label = "Total Skin",
+                                selectedLabel = selectedLimitLabel,
+                                items = limitOptions.map { (value, text) ->
+                                    PosterSelectOption(
+                                        key = value,
+                                        title = text,
+                                        subtitle = if (value == 0) "Tampilkan semua skin" else "Maksimal $value kartu",
+                                        selected = options.maxSkins == value,
+                                    )
+                                },
+                                enabled = !isGenerating,
+                                onSelect = { value ->
+                                    options = options.copy(maxSkins = value)
+                                },
+                                testTag = "poster_select_limit",
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        PosterCheckSelectField(
+                            label = "Format",
+                            selectedLabel = options.format.label,
+                            items = PosterFormat.entries.map { fmt ->
+                                PosterSelectOption(
+                                    key = fmt,
+                                    title = fmt.label,
+                                    subtitle = if (fmt == PosterFormat.PNG) "Kualitas penuh" else "Ukuran ringan",
+                                    selected = options.format == fmt,
+                                )
+                            },
+                            enabled = !isSaving && !isSharing,
+                            onSelect = { fmt ->
+                                options = options.copy(format = fmt)
+                            },
+                            testTag = "poster_select_format",
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    // Row 4: Neat checkable display toggles
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -576,29 +662,17 @@ fun PosterGeneratorDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (options.selectedSkinKeys == null) {
-                            listOf(24, 40, 64, 0).forEach { limit ->
-                                val lbl = if (limit == 0) "Tanpa Batas" else "$limit Skin"
-                                PixelPosterOptionChip(
-                                    label = lbl,
-                                    selected = options.maxSkins == limit,
-                                    enabled = !isGenerating,
-                                    onClick = { options = options.copy(maxSkins = limit) },
-                                    testTag = "poster_opt_limit_$limit",
-                                )
-                            }
-                        }
-                        PixelPosterOptionChip(
-                            label = if (options.showLabels) "Label: Ya" else "Label: Tidak",
-                            selected = options.showLabels,
+                        PosterCheckToggleChip(
+                            label = "Label",
+                            checked = options.showLabels,
                             enabled = !isGenerating,
                             onClick = { options = options.copy(showLabels = !options.showLabels) },
                             testTag = "poster_opt_labels",
                         )
                         if (hasCreatedDate) {
-                            PixelPosterOptionChip(
-                                label = if (options.showCreatedDate) "Tgl Dibuat: Ya" else "Tgl Dibuat: Tidak",
-                                selected = options.showCreatedDate,
+                            PosterCheckToggleChip(
+                                label = "Tgl Dibuat",
+                                checked = options.showCreatedDate,
                                 enabled = !isGenerating,
                                 onClick = {
                                     options = options.copy(showCreatedDate = !options.showCreatedDate)
@@ -606,9 +680,9 @@ fun PosterGeneratorDialog(
                                 testTag = "poster_opt_created_date",
                             )
                         }
-                        PixelPosterOptionChip(
-                            label = if (options.showPlayerId) "ID Akun: Ya" else "ID Akun: Tidak",
-                            selected = options.showPlayerId,
+                        PosterCheckToggleChip(
+                            label = "ID Akun",
+                            checked = options.showPlayerId,
                             enabled = !isGenerating,
                             onClick = {
                                 options = options.copy(showPlayerId = !options.showPlayerId)
@@ -616,6 +690,80 @@ fun PosterGeneratorDialog(
                             testTag = "poster_opt_player_id",
                         )
                     }
+
+                    // Row 5: Clean inline custom footer input column
+                    val normalizedDraftFooter = footerDraft.trim().ifBlank { PosterOptions.DEFAULT_FOOTER_BRAND }
+                    val isFooterDirty = normalizedDraftFooter != options.footerBrand
+                    val applyFooter: () -> Unit = {
+                        focusManager.clearFocus()
+                        footerDraft = normalizedDraftFooter
+                        if (normalizedDraftFooter != options.footerBrand) {
+                            options = options.copy(footerBrand = normalizedDraftFooter)
+                        }
+                    }
+                    OutlinedTextField(
+                        value = footerDraft,
+                        onValueChange = { input ->
+                            footerDraft = input.replace("\n", "").take(28)
+                        },
+                        singleLine = true,
+                        enabled = !isGenerating,
+                        label = { Text("Footer Poster", style = MaterialTheme.typography.labelSmall) },
+                        placeholder = { Text(PosterOptions.DEFAULT_FOOTER_BRAND) },
+                        prefix = {
+                            Text(
+                                text = "Powered By ",
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        },
+                        textStyle = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                        trailingIcon = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (footerDraft.isNotEmpty() && footerDraft != PosterOptions.DEFAULT_FOOTER_BRAND) {
+                                    IconButton(
+                                        onClick = {
+                                            footerDraft = PosterOptions.DEFAULT_FOOTER_BRAND
+                                            options = options.copy(footerBrand = PosterOptions.DEFAULT_FOOTER_BRAND)
+                                            focusManager.clearFocus()
+                                        },
+                                        modifier = Modifier.testTag("poster_footer_reset"),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Clear,
+                                            contentDescription = "Reset ke ${PosterOptions.DEFAULT_FOOTER_BRAND}",
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                                if (isFooterDirty) {
+                                    IconButton(
+                                        onClick = applyFooter,
+                                        modifier = Modifier.testTag("poster_footer_apply"),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = "Terapkan footer",
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { applyFooter() }),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = Color.Transparent,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("poster_footer_input"),
+                    )
 
                     // Export buttons: Expressive pill tonal + primary pair
                     Row(
@@ -627,14 +775,16 @@ fun PosterGeneratorDialog(
                         FilledTonalButton(
                             onClick = {
                                 val bmp = posterBitmap ?: return@FilledTonalButton
+                                val fmt = options.format
                                 scope.launch {
                                     isSaving = true
-                                    val res = PosterGenerator.saveToGallery(context, bmp, nickname)
+                                    val res = PosterGenerator.saveToGallery(context, bmp, nickname, fmt)
                                     isSaving = false
                                     res.fold(
                                         onSuccess = {
-                                            localFeedback = "Poster tersimpan di Pictures/MLFinder"
-                                            onShowMessage("Poster tersimpan di Pictures/MLFinder")
+                                            val msg = "Poster ${fmt.label} tersimpan di Pictures/MLFinder"
+                                            localFeedback = msg
+                                            onShowMessage(msg)
                                         },
                                         onFailure = {
                                             val err = it.message ?: "Gagal menyimpan poster"
@@ -658,15 +808,16 @@ fun PosterGeneratorDialog(
                                 modifier = Modifier.size(18.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(if (isSaving) "Menyimpan…" else "Simpan", maxLines = 1)
+                            Text(if (isSaving) "Menyimpan…" else "Simpan ${options.format.label}", maxLines = 1)
                         }
 
                         Button(
                             onClick = {
                                 val bmp = posterBitmap ?: return@Button
+                                val fmt = options.format
                                 scope.launch {
                                     isSharing = true
-                                    val res = PosterGenerator.sharePoster(context, bmp, nickname)
+                                    val res = PosterGenerator.sharePoster(context, bmp, nickname, fmt)
                                     isSharing = false
                                     res.onFailure {
                                         val err = it.message ?: "Gagal membagikan poster"
@@ -982,6 +1133,189 @@ private fun PosterSkinPickerDialog(
                     }
                 }
             }
+        }
+    }
+}
+
+private data class PosterSelectOption<T>(
+    val key: T,
+    val title: String,
+    val subtitle: String,
+    val selected: Boolean,
+)
+
+@Composable
+private fun <T> PosterCheckSelectField(
+    label: String,
+    selectedLabel: String,
+    items: List<PosterSelectOption<T>>,
+    enabled: Boolean,
+    onSelect: (T) -> Unit,
+    testTag: String,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier) {
+        Surface(
+            onClick = { if (enabled) expanded = true },
+            enabled = enabled,
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .testTag(testTag),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = selectedLabel,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.5.sp,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = "Pilih $label",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            shape = RoundedCornerShape(18.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            items.forEach { option ->
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(
+                                text = option.title,
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontWeight = if (option.selected) FontWeight.Bold else FontWeight.Medium,
+                                ),
+                                color = if (option.selected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                            Text(
+                                text = option.subtitle,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    },
+                    trailingIcon = {
+                        if (option.selected) {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = "Terpilih",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    },
+                    onClick = {
+                        expanded = false
+                        onSelect(option.key)
+                    },
+                    modifier = Modifier.testTag("${testTag}_${option.key.toString().lowercase(Locale.ROOT)}"),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PosterCheckToggleChip(
+    label: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    testTag: String,
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(if (checked) 12.dp else 18.dp),
+        color = if (checked) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .testTag(testTag),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (checked) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            Color.Transparent
+                        },
+                    )
+                    .border(
+                        width = if (checked) 0.dp else 1.5.dp,
+                        color = if (checked) Color.Transparent else MaterialTheme.colorScheme.outline,
+                        shape = CircleShape,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (checked) {
+                    Icon(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = "Aktif",
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(11.dp),
+                    )
+                }
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = if (checked) FontWeight.Bold else FontWeight.Medium,
+                    fontSize = 11.5.sp,
+                ),
+                color = if (checked) {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                maxLines = 1,
+            )
         }
     }
 }

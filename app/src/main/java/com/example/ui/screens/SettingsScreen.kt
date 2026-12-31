@@ -331,7 +331,7 @@ fun SettingsScreen(
                                         style = MaterialTheme.typography.titleMedium,
                                     )
                                     Text(
-                                        text = "Launcher dapat berkedip sesaat saat ikon diganti",
+                                        text = "Aktif di launcher, notifikasi & Recents",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -672,7 +672,7 @@ private data class CreditEntry(
 
 private fun creditEntries(): List<CreditEntry> = listOf(
     CreditEntry("kyuurzy", "Developer", avatarUrl = "https://github.com/kiuur.png", link = "https://github.com/kiuur", testTag = "credit_kyuurzy"),
-    CreditEntry("S", "my bini", avatarRes = R.drawable.img_credit_szee, link = null, testTag = "credit_szee"),
+    CreditEntry("cileca", "my bini", avatarRes = R.drawable.img_credit_szee, link = null, testTag = "credit_szee"),
     CreditEntry("sanzy", "Contributor", avatarUrl = "https://github.com/sanzydev.png", link = "https://github.com/sanzydev", testTag = "credit_sanzy"),
     CreditEntry("Daff404", "Contributor", avatarUrl = "https://github.com/Daff404.png", link = "https://github.com/Daff404", testTag = "credit_daff404"),
     CreditEntry("CaliphCloud", "Cloud", avatarUrl = "https://github.com/cabrata.png", link = "https://caliphcloud.web.id/", testTag = "credit_caliphcloud"),

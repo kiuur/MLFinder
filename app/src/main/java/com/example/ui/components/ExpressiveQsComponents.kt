@@ -467,26 +467,33 @@ fun ExpressiveWavyProgress(
     wavelengthDp: Dp = 24.dp,
 ) {
     val infinite = rememberInfiniteTransition(label = "wavy_phase")
-    val phase by infinite.animateFloat(
+    val phaseState = infinite.animateFloat(
         initialValue = 0f,
         targetValue = (2f * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1600, easing = LinearEasing),
+            animation = tween(durationMillis = 1400, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "wave_phase",
     )
+    val strokePx = with(LocalDensity.current) { 3.2.dp.toPx() }
+    val wavePath = remember { Path() }
+    val waveStroke = remember(strokePx) {
+        Stroke(width = strokePx, cap = StrokeCap.Round)
+    }
 
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(height),
+            .height(height)
+            .graphicsLayer(),
     ) {
+        val phase = phaseState.value
         val midY = size.height / 2f
-        val stroke = 3.2.dp.toPx()
+        val stroke = strokePx
         val amp = amplitudeDp.toPx()
         val waveLen = wavelengthDp.toPx().coerceAtLeast(8f)
-        val fraction = (progress ?: 0.52f).coerceIn(0.04f, 1f)
+        val fraction = (progress ?: 0.56f).coerceIn(0.04f, 1f)
         val activeEnd = size.width * fraction
 
         // Inactive flat rounded track on the right side
@@ -501,25 +508,23 @@ fun ExpressiveWavyProgress(
             )
         }
 
-        // Animated sinusoidal active wave
-        val path = Path()
-        val step = 2f
+        // Animated sinusoidal active wave (draw-phase only, zero per-frame allocations)
+        wavePath.reset()
+        val step = 5f
+        val twoPiOverWave = (2f * PI.toFloat()) / waveLen
         var x = 0f
-        var first = true
-        while (x <= activeEnd) {
-            val y = midY + amp * sin((x / waveLen) * (2f * PI.toFloat()) - phase)
-            if (first) {
-                path.moveTo(x, y)
-                first = false
-            } else {
-                path.lineTo(x, y)
-            }
+        wavePath.moveTo(0f, midY + amp * sin(-phase))
+        x += step
+        while (x < activeEnd) {
+            wavePath.lineTo(x, midY + amp * sin(x * twoPiOverWave - phase))
             x += step
         }
+        wavePath.lineTo(activeEnd, midY + amp * sin(activeEnd * twoPiOverWave - phase))
+
         drawPath(
-            path = path,
+            path = wavePath,
             color = color,
-            style = Stroke(width = stroke, cap = StrokeCap.Round),
+            style = waveStroke,
         )
 
         // Vertical expressive handle bar for determinate bars

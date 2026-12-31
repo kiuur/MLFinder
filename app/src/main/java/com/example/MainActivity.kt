@@ -133,6 +133,13 @@ class MainActivity : ComponentActivity() {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
             val settingsLoaded by viewModel.settingsLoaded.collectAsStateWithLifecycle()
 
+            LaunchedEffect(settings.appIconStyle) {
+                com.example.ui.components.AppIconManager.applyTaskDescription(
+                    activity = this@MainActivity,
+                    style = settings.appIconStyle,
+                )
+            }
+
             ArchiveStalkTheme(
                 themeMode = settings.themeMode,
                 colorPalette = settings.colorPalette,
@@ -549,6 +556,10 @@ private fun MlFinderApp(
                                     onSetAppIconStyle = { style ->
                                         viewModel.setAppIconStyle(style)
                                         com.example.ui.components.AppIconManager.applyAppIcon(context, style)
+                                        (context as? android.app.Activity)?.let { act ->
+                                            com.example.ui.components.AppIconManager.applyTaskDescription(act, style)
+                                        }
+                                        com.example.service.BackgroundSyncService.refreshActiveNotification(context)
                                         showToast("Ikon diubah ke ${style.label}")
                                     },
                                     onClearImageCache = {
@@ -566,6 +577,13 @@ private fun MlFinderApp(
                                             context,
                                             com.example.ui.components.AppIconStyle.DEFAULT,
                                         )
+                                        (context as? android.app.Activity)?.let { act ->
+                                            com.example.ui.components.AppIconManager.applyTaskDescription(
+                                                act,
+                                                com.example.ui.components.AppIconStyle.DEFAULT,
+                                            )
+                                        }
+                                        com.example.service.BackgroundSyncService.refreshActiveNotification(context)
                                         showToast("Pengaturan dikembalikan ke bawaan")
                                     },
                                     onShowStartupToasts = onOpenStartupToasts,

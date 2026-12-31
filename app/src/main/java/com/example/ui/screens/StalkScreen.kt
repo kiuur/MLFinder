@@ -425,7 +425,7 @@ private fun HomeWelcomeSection(
     }
 
     val heroZoomTransition = rememberInfiniteTransition(label = "hero_zoom")
-    val subtleZoom by heroZoomTransition.animateFloat(
+    val subtleZoomState = heroZoomTransition.animateFloat(
         initialValue = 1.0f,
         targetValue = 1.05f,
         animationSpec = infiniteRepeatable(
@@ -463,8 +463,9 @@ private fun HomeWelcomeSection(
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer {
-                                scaleX = subtleZoom
-                                scaleY = subtleZoom
+                                val z = subtleZoomState.value
+                                scaleX = z
+                                scaleY = z
                             },
                     )
                 }
@@ -698,7 +699,7 @@ private fun HomeWelcomeSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "Galeri Poster",
+                    text = "List Waifu",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -711,6 +712,9 @@ private fun HomeWelcomeSection(
 
             val posters = remember {
                 listOf(
+                    Triple(R.drawable.img_gallery_alisa_mikhailovna, "Alisa Mikhailovna", Alignment.TopCenter),
+                    Triple(R.drawable.img_gallery_elaina, "Elaina", Alignment.TopCenter),
+                    Triple(R.drawable.img_gallery_vestia_zeta, "Vestia Zeta", Alignment.TopCenter),
                     Triple(R.drawable.img_gallery_ryo_yamada, "Ryo Yamada", Alignment.TopCenter),
                     Triple(R.drawable.img_gallery_kaoruko_waguri, "Kaoruko Waguri", Alignment.Center),
                     Triple(R.drawable.img_gallery_hu_tao, "Hu Tao", Alignment.TopCenter),
@@ -1149,7 +1153,7 @@ private fun LoadingRadarCard(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val spinTransition = rememberInfiniteTransition(label = "cookie_spin")
-            val spinAngle by spinTransition.animateFloat(
+            val spinAngleState = spinTransition.animateFloat(
                 initialValue = 0f,
                 targetValue = 360f,
                 animationSpec = infiniteRepeatable(
@@ -1158,12 +1162,13 @@ private fun LoadingRadarCard(
                 ),
                 label = "cookie_angle",
             )
+            val cookieShape = remember { expressiveCookieShape(lobes = 10, amplitude = 0.09f) }
             Box(contentAlignment = Alignment.Center) {
                 Box(
                     modifier = Modifier
                         .size(134.dp)
-                        .graphicsLayer { rotationZ = spinAngle }
-                        .clip(expressiveCookieShape(lobes = 10, amplitude = 0.09f))
+                        .graphicsLayer { rotationZ = spinAngleState.value }
+                        .clip(cookieShape)
                         .background(MaterialTheme.colorScheme.primaryContainer),
                 )
                 Image(

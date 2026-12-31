@@ -65,6 +65,17 @@ enum class PosterTheme(
     ORANYE("Oranye", 0xFF21130A, 0xFFFDBA74),
 }
 
+enum class PosterFormat(
+    val label: String,
+    val extension: String,
+    val mimeType: String,
+    val compressFormat: Bitmap.CompressFormat,
+    val quality: Int,
+) {
+    PNG("PNG", "png", "image/png", Bitmap.CompressFormat.PNG, 100),
+    JPG("JPG", "jpg", "image/jpeg", Bitmap.CompressFormat.JPEG, 92),
+}
+
 data class PosterOptions(
     val theme: PosterTheme = PosterTheme.DARK,
     val selectedTiers: Set<String> = emptySet(),
@@ -74,7 +85,13 @@ data class PosterOptions(
     val showLabels: Boolean = true,
     val showCreatedDate: Boolean = true,
     val showPlayerId: Boolean = true,
-)
+    val format: PosterFormat = PosterFormat.PNG,
+    val footerBrand: String = DEFAULT_FOOTER_BRAND,
+) {
+    companion object {
+        const val DEFAULT_FOOTER_BRAND = "MLFinder"
+    }
+}
 
 data class PosterProgress(
     val message: String,
@@ -681,12 +698,13 @@ object PosterGenerator {
             leftPaint,
         )
 
-        val rightTxt = "Powered by kyuurzy"
+        val brandName = options.footerBrand.trim().ifBlank { PosterOptions.DEFAULT_FOOTER_BRAND }
         val rightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = boldTypeface
             textSize = 19f
             color = pal.footerBrandInk
         }
+        val rightTxt = clipText(rightPaint, "Powered By $brandName", 620f)
         canvas.drawText(
             rightTxt,
             W - M - rightPaint.measureText(rightTxt),
@@ -698,16 +716,21 @@ object PosterGenerator {
         result
     }
 
-    suspend fun saveToGallery(context: Context, bitmap: Bitmap, nickname: String): Result<String> =
+    suspend fun saveToGallery(
+        context: Context,
+        bitmap: Bitmap,
+        nickname: String,
+        format: PosterFormat = PosterFormat.PNG,
+    ): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val safeName = nickname.replace(Regex("[^a-zA-Z0-9_-]"), "_").ifBlank { "player" }
-                val fileName = "MLFinder_poster_${safeName}_${System.currentTimeMillis()}.png"
+                val fileName = "MLFinder_poster_${safeName}_${System.currentTimeMillis()}.${format.extension}"
                 val resolver = context.contentResolver
 
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    put(MediaStore.Images.Media.MIME_TYPE, format.mimeType)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/MLFinder")
                         put(MediaStore.Images.Media.IS_PENDING, 1)
@@ -718,8 +741,8 @@ object PosterGenerator {
                     ?: error("Tidak bisa membuat file di Galeri.")
 
                 resolver.openOutputStream(uri)?.use { stream ->
-                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)) {
-                        "Gagal menyimpan gambar PNG."
+                    check(bitmap.compress(format.compressFormat, format.quality, stream)) {
+                        "Gagal menyimpan gambar ${format.label}."
                     }
                 } ?: error("Tidak bisa menulis file gambar.")
 
@@ -732,16 +755,21 @@ object PosterGenerator {
             }
         }
 
-    suspend fun sharePoster(context: Context, bitmap: Bitmap, nickname: String): Result<Unit> =
+    suspend fun sharePoster(
+        context: Context,
+        bitmap: Bitmap,
+        nickname: String,
+        format: PosterFormat = PosterFormat.PNG,
+    ): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val dir = File(context.cacheDir, "posters").apply { mkdirs() }
                 // Clean old cached posters
                 dir.listFiles()?.forEach { old -> old.delete() }
                 val safeName = nickname.replace(Regex("[^a-zA-Z0-9_-]"), "_").ifBlank { "player" }
-                val file = File(dir, "MLFinder_poster_${safeName}.png")
+                val file = File(dir, "MLFinder_poster_${safeName}.${format.extension}")
                 FileOutputStream(file).use { out ->
-                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                    check(bitmap.compress(format.compressFormat, format.quality, out)) {
                         "Gagal menyiapkan file bagikan."
                     }
                 }
@@ -751,7 +779,7 @@ object PosterGenerator {
                     file,
                 )
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "image/png"
+                    type = format.mimeType
                     putExtra(Intent.EXTRA_STREAM, uri)
                     putExtra(Intent.EXTRA_TEXT, "Poster koleksi skin $nickname • MLFinder")
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)

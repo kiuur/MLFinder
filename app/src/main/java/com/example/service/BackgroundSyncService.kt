@@ -17,8 +17,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.example.MlFinderApplication
-import com.example.MainActivity
 import com.example.R
+import com.example.ui.components.AppIconManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -95,9 +95,8 @@ class BackgroundSyncService : Service() {
     }
 
     private fun buildProgressNotification(message: String): Notification {
-        val launchIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-        }
+        val activeStyle = AppIconManager.getActiveIcon(this)
+        val launchIntent = AppIconManager.createLaunchIntent(this, activeStyle)
         val pendingIntent = PendingIntent.getActivity(
             this,
             0,
@@ -105,8 +104,9 @@ class BackgroundSyncService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(activeStyle.launcherRoundIconRes)
+            .setColor(activeStyle.accentColorArgb.toInt())
             .setContentTitle(getString(R.string.app_name))
             .setContentText(message)
             .setOngoing(true)
@@ -116,7 +116,11 @@ class BackgroundSyncService : Service() {
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setProgress(0, 0, true)
             .setContentIntent(pendingIntent)
-            .build()
+
+        AppIconManager.loadCircularIconBitmap(this, activeStyle)?.let { largeBmp ->
+            builder.setLargeIcon(largeBmp)
+        }
+        return builder.build()
     }
 
     private fun ensureNotificationChannel() {
@@ -180,6 +184,46 @@ class BackgroundSyncService : Service() {
             }
         }
 
+        fun refreshActiveNotification(context: Context) {
+            val app = context.applicationContext as? MlFinderApplication ?: return
+            val coordinator = app.coordinator
+            if (!coordinator.hasActiveWork()) return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val granted = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                ) == PackageManager.PERMISSION_GRANTED
+                if (!granted) return
+            }
+            ensureChannel(context)
+            val activeStyle = AppIconManager.getActiveIcon(context)
+            val launchIntent = AppIconManager.createLaunchIntent(context, activeStyle)
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                0,
+                launchIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(activeStyle.launcherRoundIconRes)
+                .setColor(activeStyle.accentColorArgb.toInt())
+                .setContentTitle(context.getString(R.string.app_name))
+                .setContentText(coordinator.currentProgressText())
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setSilent(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+                .setProgress(0, 0, true)
+                .setContentIntent(pendingIntent)
+            AppIconManager.loadCircularIconBitmap(context, activeStyle)?.let { largeBmp ->
+                builder.setLargeIcon(largeBmp)
+            }
+            runCatching {
+                NotificationManagerCompat.from(context).notify(ONGOING_NOTIFICATION_ID, builder.build())
+            }
+        }
+
         fun postCompletionNotificationIfAllowed(
             context: Context,
             title: String,
@@ -193,26 +237,28 @@ class BackgroundSyncService : Service() {
                 if (!granted) return
             }
             ensureChannel(context)
-            val launchIntent = Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
+            val activeStyle = AppIconManager.getActiveIcon(context)
+            val launchIntent = AppIconManager.createLaunchIntent(context, activeStyle)
             val pendingIntent = PendingIntent.getActivity(
                 context,
                 1,
                 launchIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
-            val notification = NotificationCompat.Builder(context, RESULT_CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+            val builder = NotificationCompat.Builder(context, RESULT_CHANNEL_ID)
+                .setSmallIcon(activeStyle.launcherRoundIconRes)
+                .setColor(activeStyle.accentColorArgb.toInt())
                 .setContentTitle(title)
                 .setContentText(body)
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setContentIntent(pendingIntent)
-                .build()
+            AppIconManager.loadCircularIconBitmap(context, activeStyle)?.let { largeBmp ->
+                builder.setLargeIcon(largeBmp)
+            }
 
             runCatching {
-                NotificationManagerCompat.from(context).notify(RESULT_NOTIFICATION_ID, notification)
+                NotificationManagerCompat.from(context).notify(RESULT_NOTIFICATION_ID, builder.build())
             }
         }
     }
